@@ -1,0 +1,3337 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AHM Tracker App" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2310b981'/%3E%3Ctext x='64' y='88' font-family='Arial,sans-serif' font-size='76' font-weight='bold' text-anchor='middle' fill='%23052e16'%3E%E0%A7%B3%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <title>AHM Tracker App — Daily Fund & Expense Manager</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 4.5rem);
+    }
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 2rem;
+      }
+    }
+    /* Prevent iOS/Android Chrome auto-zoom on input focus */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+    @media (min-width: 640px) {
+      input, select, textarea {
+        font-size: 14px !important;
+      }
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .animate-pulse-dot {
+      animation: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* ==================== GLASS PREMIUM DESIGN ==================== */
+    body {
+      background-color: #eef2f8;
+      background-image:
+        radial-gradient(1100px 560px at 8% -8%, rgba(16, 185, 129, 0.20), transparent 62%),
+        radial-gradient(900px 520px at 100% 0%, rgba(56, 189, 248, 0.18), transparent 60%),
+        radial-gradient(900px 620px at 50% 112%, rgba(99, 102, 241, 0.16), transparent 62%);
+      background-attachment: fixed;
+    }
+    html.dark body {
+      background-color: #060a13;
+      background-image:
+        radial-gradient(1100px 560px at 8% -8%, rgba(16, 185, 129, 0.22), transparent 62%),
+        radial-gradient(900px 520px at 100% 0%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(900px 620px at 50% 112%, rgba(99, 102, 241, 0.18), transparent 62%);
+      background-attachment: fixed;
+    }
+
+    /* Dark glass panels */
+    html.dark :is(div, section, form, nav, header, button, label)[class*="dark:bg-slate-900"]:not(.glass-modal) {
+      background-color: rgba(15, 23, 42, 0.52) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 40px -24px rgba(0, 0, 0, 0.85);
+    }
+    html.dark :is(div, section, form, nav, header, button, label)[class*="dark:bg-slate-800"]:not(.glass-modal) {
+      background-color: rgba(30, 41, 59, 0.50) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      backdrop-filter: blur(16px) saturate(150%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    /* Light glass panels */
+    html:not(.dark) :is(div, section, form, nav, header, button, label)[class*="bg-white"]:not(.glass-modal):not([class*="bg-white/"]) {
+      background-color: rgba(255, 255, 255, 0.62) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      backdrop-filter: blur(22px) saturate(150%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 16px 34px -24px rgba(15, 23, 42, 0.35);
+    }
+    html:not(.dark) :is(div, section, form, nav, header, button, label)[class*="bg-slate-100"],
+    html:not(.dark) :is(div, section, form, nav, header, button, label)[class*="bg-slate-50"] {
+      background-color: rgba(255, 255, 255, 0.55) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      backdrop-filter: blur(16px) saturate(140%);
+    }
+
+    /* Header & mobile bottom bar */
+    header.sticky, nav.fixed.bottom-0 {
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      backdrop-filter: blur(26px) saturate(160%);
+      box-shadow: 0 12px 30px -22px rgba(0, 0, 0, 0.6);
+    }
+    html.dark header.sticky, html.dark nav.fixed.bottom-0 { background-color: rgba(6, 10, 19, 0.62) !important; }
+    html:not(.dark) header.sticky, html:not(.dark) nav.fixed.bottom-0 { background-color: rgba(255, 255, 255, 0.66) !important; }
+
+    /* Main fund hero card */
+    .glass-hero {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.20) 0%, rgba(15, 23, 42, 0.55) 42%, rgba(56, 189, 248, 0.14) 100%) !important;
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      backdrop-filter: blur(26px) saturate(160%);
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 26px 60px -28px rgba(16, 185, 129, 0.55), 0 20px 44px -26px rgba(0, 0, 0, 0.85) !important;
+    }
+    .glass-hero::before {
+      content: '';
+      position: absolute;
+      top: -55%;
+      left: -10%;
+      width: 70%;
+      height: 140%;
+      background: radial-gradient(closest-side, rgba(16, 185, 129, 0.38), transparent);
+      filter: blur(28px);
+      pointer-events: none;
+    }
+    .glass-hero::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -5%;
+      width: 55%;
+      height: 130%;
+      background: radial-gradient(closest-side, rgba(56, 189, 248, 0.22), transparent);
+      filter: blur(30px);
+      pointer-events: none;
+    }
+    .glass-hero > * { position: relative; z-index: 1; }
+
+    /* Wallet chips */
+    #walletsRow > button {
+      background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      backdrop-filter: blur(16px) saturate(150%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 20px -14px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Dialog overlays & glass dialog boxes */
+    #duplicateModal, #walletModal, #transferModal, #cloudModal {
+      background: radial-gradient(700px 380px at 50% 0%, rgba(16, 185, 129, 0.14), transparent 70%), rgba(2, 6, 23, 0.62) !important;
+      -webkit-backdrop-filter: blur(12px) saturate(120%);
+      backdrop-filter: blur(12px) saturate(120%);
+    }
+    .glass-modal {
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.86), rgba(15, 23, 42, 0.80)) !important;
+      -webkit-backdrop-filter: blur(30px) saturate(170%);
+      backdrop-filter: blur(30px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 34px 90px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+      color: #e2e8f0;
+    }
+    html:not(.dark) .glass-modal {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(241, 245, 249, 0.86)) !important;
+      border-color: rgba(255, 255, 255, 0.95) !important;
+      color: #0f172a;
+      box-shadow: 0 34px 90px -30px rgba(15, 23, 42, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    }
+
+    /* Premium gradient buttons */
+    .bg-emerald-600 {
+      background-image: linear-gradient(135deg, #10b981, #059669) !important;
+      box-shadow: 0 12px 26px -12px rgba(16, 185, 129, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    }
+    .bg-emerald-500 {
+      background-image: linear-gradient(135deg, #34d399, #0f9f74) !important;
+    }
+    .bg-rose-600 {
+      background-image: linear-gradient(135deg, #fb7185, #e11d48) !important;
+      box-shadow: 0 12px 26px -12px rgba(244, 63, 94, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    }
+
+    /* Glass inputs */
+    html.dark input:not([type="hidden"]):not(.bg-transparent):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html.dark select,
+    html.dark textarea {
+      background-color: rgba(15, 23, 42, 0.55) !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      color: #f1f5f9;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    html.dark select option { background-color: #0f172a; color: #e2e8f0; }
+    html:not(.dark) input:not([type="hidden"]):not(.bg-transparent):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html:not(.dark) select,
+    html:not(.dark) textarea {
+      background-color: rgba(255, 255, 255, 0.72) !important;
+      border-color: rgba(15, 23, 42, 0.10) !important;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    /* Toast messages stay above dialogs */
+    #toastContainer { z-index: 100 !important; }
+    #toastContainer > div {
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    /* Activity log */
+    .log-entry { display: flex; gap: 0.5rem; align-items: flex-start; }
+    .log-time { opacity: 0.55; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-emerald-500/30">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/85 dark:bg-[#090d16]/85 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-base shadow-lg shadow-emerald-500/20">
+          ৳
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">AHM <span class="text-emerald-500">Tracker</span></h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Daily Fund, Merge & Offline Ledger</p>
+        </div>
+      </div>
+
+      <!-- Desktop View Switcher Tabs -->
+      <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+        <button id="navDailyBtn" onclick="switchMainView('daily')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm">
+          Daily Ledger
+        </button>
+        <button id="navSummaryBtn" onclick="switchMainView('summary')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          Summary & Charts
+        </button>
+        <button id="navTrashBtn" onclick="switchMainView('trash')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5">
+          <span>Deleted (7d)</span>
+          <span id="trashBadgeDesktop" class="hidden px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-rose-500/20 text-rose-500">0</span>
+        </button>
+      </nav>
+
+      <!-- Sync Status, Install App & Utilities -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="installAppBtn" onclick="handleInstallClick()" title="Install App on Phone"
+          class="flex items-center gap-1 px-2.5 py-2 rounded-xl text-[11px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition min-h-[38px]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>App</span>
+        </button>
+
+        <button id="syncStatusBtn" onclick="triggerManualSync()" title="Offline/Online Google Sheet Sync Status"
+          class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-semibold border bg-slate-100 dark:bg-slate-800/90 border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 transition min-h-[38px]">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-dot"></span>
+          <span id="statusText" class="hidden sm:inline">Online • Local</span>
+          <span id="pendingBadge" class="hidden px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-500">0</span>
+        </button>
+
+        <button onclick="openModal('cloudModal')" title="Settings, Default Wallets & Google Sheet Backup"
+          class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition min-h-[38px] min-w-[38px] flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+
+        <button onclick="toggleTheme()" title="Toggle Theme"
+          class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition min-h-[38px] min-w-[38px] flex items-center justify-center">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Container (Positioned above mobile bottom nav) -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col items-stretch sm:items-end gap-2 pointer-events-none"></div>
+
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
+
+    <!-- ==================== 1. LARGE MAIN FUND HERO & WALLET ROW ==================== -->
+    <section class="glass-hero relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 dark:from-slate-900 dark:via-[#0d1526] dark:to-emerald-950/70 text-white p-4 sm:p-7 border border-slate-800 shadow-xl">
+      <div class="relative flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">MAIN FUND (BDT)</span>
+            <span id="walletCountLabel" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-300">3 active accounts</span>
+          </div>
+          <div id="mainFundTotal" class="mt-1 text-3xl sm:text-5xl font-black tabular-nums tracking-tight text-white">7,620 /-</div>
+        </div>
+
+        <!-- Transfer Between Funds Button -->
+        <div class="flex items-center gap-2 self-start md:self-end">
+          <button onclick="openTransferModal()"
+            class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 transition flex items-center gap-1.5 min-h-[42px]">
+            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+            <span>Transfer</span>
+          </button>
+          <button onclick="openAddWalletModal()"
+            class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/25 transition flex items-center gap-1.5 min-h-[42px]">
+            <span class="text-base leading-none">+</span>
+            <span>Add Account</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Horizontal Wallet Breakdown Row: Bank : 5,000 /- | Bkash : 520 /- | Cash : 2,100 /- | [+] -->
+      <div class="relative mt-5 pt-4 border-t border-white/10">
+        <div id="walletsRow" class="flex flex-wrap items-center gap-2.5 pb-1">
+          <!-- Wallet chips rendered dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW A: INDIVIDUAL DAY-FOCUSED LEDGER ==================== -->
+    <div id="dailyLedgerView" class="space-y-4 sm:space-y-5">
+
+      <!-- Day Selector Header & Post-11:59 PM Mode Indicator -->
+      <section class="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <!-- Date Navigation -->
+          <div class="flex items-center justify-between sm:justify-start gap-2">
+            <button onclick="shiftSelectedDate(-1)" title="Previous Day"
+              class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition min-h-[42px] min-w-[42px] flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+
+            <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200/70 dark:border-slate-700 min-h-[42px]">
+              <input type="date" id="selectedDateInput" onchange="onSelectedDateChange(this.value)"
+                class="bg-transparent text-xs sm:text-sm font-bold focus:outline-none cursor-pointer" />
+              <span id="dayBadge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                TODAY
+              </span>
+            </div>
+
+            <button onclick="shiftSelectedDate(1)" title="Next Day"
+              class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition min-h-[42px] min-w-[42px] flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+
+            <button id="jumpTodayBtn" onclick="jumpToToday()"
+              class="hidden px-2.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition min-h-[42px]">
+              Today
+            </button>
+          </div>
+
+          <!-- Post-11:59 PM Side-by-Side Split Toggle / Status -->
+          <div class="flex items-center justify-between sm:justify-end gap-3">
+            <span id="archiveStatusText" class="text-[11px] text-slate-500 dark:text-slate-400">
+              Live Day Stream • Splits side-by-side after 11:59 PM
+            </span>
+            <button id="toggleSplitPreviewBtn" onclick="toggleSplitPreview()"
+              class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:border-emerald-500/50 transition min-h-[38px] shrink-0">
+              Preview 11:59 PM Split
+            </button>
+          </div>
+        </div>
+
+        <!-- Day's Live Summary Strip (Earned, Spent, Net Day Flow) -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mt-3.5 pt-3.5 border-t border-slate-200/70 dark:border-slate-800">
+          <div class="p-2.5 sm:p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+            <div class="text-[10px] sm:text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 uppercase">Earnings</div>
+            <div id="dayEarnedTotal" class="mt-0.5 text-sm sm:text-xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">+0 /-</div>
+          </div>
+          <div class="p-2.5 sm:p-3 rounded-xl bg-rose-500/10 border border-rose-500/20">
+            <div class="text-[10px] sm:text-[11px] font-semibold text-rose-700 dark:text-rose-400 uppercase">Spendings</div>
+            <div id="daySpentTotal" class="mt-0.5 text-sm sm:text-xl font-extrabold tabular-nums text-rose-600 dark:text-rose-400">-0 /-</div>
+          </div>
+          <div class="p-2.5 sm:p-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Net Flow</div>
+            <div id="dayNetTotal" class="mt-0.5 text-sm sm:text-xl font-extrabold tabular-nums">0 /-</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== FAST DAILY ENTRY BAR (SMART AUTOCOMPLETE + DEFAULT WALLET) ==================== -->
+      <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <span>Quick Log Entry</span>
+            <span class="text-[11px] font-normal text-slate-400 hidden sm:inline">(Remembers "What for" and "How?" items for easy merging)</span>
+          </h3>
+          <button type="button" onclick="openModal('cloudModal')"
+            class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+            Defaults: <span id="defaultSummaryPill">Spend → Cash • Earn → Bank</span>
+          </button>
+        </div>
+
+        <form id="quickEntryForm" onsubmit="handleEntrySubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <!-- Type Toggle: Spending (-) vs Earning (+) -->
+          <div class="sm:col-span-3 grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 min-h-[46px]">
+            <button type="button" id="entryTypeExpenseBtn" onclick="setQuickEntryType('expense')"
+              class="py-2 rounded-lg text-xs font-extrabold transition bg-rose-600 text-white shadow">
+              - Spending
+            </button>
+            <button type="button" id="entryTypeIncomeBtn" onclick="setQuickEntryType('income')"
+              class="py-2 rounded-lg text-xs font-extrabold transition text-slate-600 dark:text-slate-300">
+              + Earning
+            </button>
+          </div>
+          <input type="hidden" id="entryType" value="expense" />
+
+          <!-- Item Title / Description with Smart Memory Autocomplete Dropdown -->
+          <div class="sm:col-span-4 relative">
+            <input type="text" id="entryTitle" autocomplete="off" required
+              onfocus="openTitleSuggestions()"
+              oninput="renderTitleSuggestions(this.value)"
+              placeholder="What for? e.g. Rickshaw vara, Lunch..."
+              class="w-full px-3.5 py-2.5 min-h-[46px] font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+            <!-- Custom Touch-Friendly Autocomplete Dropdown -->
+            <div id="titleSuggestionsDropdown"
+              class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 max-h-60 overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl divide-y divide-slate-100 dark:divide-slate-800">
+              <!-- Populated dynamically from savedTitleHistory -->
+            </div>
+          </div>
+
+          <!-- Amount in BDT -->
+          <div class="sm:col-span-2 relative">
+            <input type="number" id="entryAmount" inputmode="decimal" step="any" min="0.01" required placeholder="Amount"
+              class="w-full pl-3.5 pr-8 py-2.5 min-h-[46px] font-extrabold tabular-nums bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">/-</span>
+          </div>
+
+          <!-- Wallet Account Selector + Quick "Set as Default" Star Button -->
+          <div class="sm:col-span-2 flex items-center gap-1.5">
+            <select id="entryWalletSelect" onchange="onManualWalletChange()" aria-label="Select Wallet"
+              class="w-full px-3 py-2.5 min-h-[46px] font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+            </select>
+            <button type="button" id="setDefaultWalletStarBtn" onclick="setCurrentWalletAsDefault()"
+              title="Make this wallet the default for current Spending/Earning type"
+              class="shrink-0 w-[44px] h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-base transition hover:border-amber-400">
+              ☆
+            </button>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="sm:col-span-1">
+            <button type="submit"
+              class="w-full min-h-[46px] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center">
+              Add
+            </button>
+          </div>
+        </form>
+
+        <!-- Remembered & Frequent "What for" / "How?" Quick-Tap Chips (Mobile & Desktop) -->
+        <div id="quickMemoryChipsRow" class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Populated dynamically with top remembered items -->
+        </div>
+
+        <!-- Smart Merge Suggestion Banner -->
+        <div id="mergeSuggestionBanner" class="hidden mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-base">🔗</span>
+            <span id="mergeSuggestionText" class="font-medium text-amber-800 dark:text-amber-200">
+              You have multiple entries with the same name today.
+            </span>
+          </div>
+          <div id="mergeSuggestionActions" class="flex flex-wrap items-center gap-1.5">
+            <!-- Dynamic merge buttons -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== DAY LEDGER DISPLAY AREA ==================== -->
+      <!-- MODE 1: LIVE CHRONOLOGICAL STREAM (Before 11:59 PM on Today) -->
+      <section id="liveStreamContainer" class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Today's Live Activity Feed
+          </h3>
+          <span id="liveItemCount" class="text-xs text-slate-400">0 entries</span>
+        </div>
+        <div id="liveTransactionsList" class="space-y-2.5">
+          <!-- Transaction & Merged Cards injected here -->
+        </div>
+      </section>
+
+      <!-- MODE 2: POST-11:59 PM SIDE-BY-SIDE ORGANIZED TRACK (Earnings Left | Spendings Right) -->
+      <section id="postMidnightSplitContainer" class="hidden space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+              End-of-Day Organized Ledger (Post-11:59 PM Split)
+            </h3>
+          </div>
+          <span class="text-[11px] text-slate-400">Earnings vs. Spendings</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- LEFT COLUMN: EARNINGS (GREEN) -->
+          <div class="bg-white dark:bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/70 dark:border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <h4 class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">EARNINGS (+)</h4>
+              </div>
+              <span id="splitEarnedTotal" class="text-sm font-black tabular-nums text-emerald-600 dark:text-emerald-400">+0 /-</span>
+            </div>
+            <div id="splitEarningsList" class="space-y-2 flex-1">
+              <!-- Green Earning items injected here -->
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: SPENDINGS (RED) -->
+          <div class="bg-white dark:bg-slate-900 border border-rose-500/30 rounded-2xl p-4 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/70 dark:border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <h4 class="text-sm font-extrabold text-rose-600 dark:text-rose-400">SPENDINGS (-)</h4>
+              </div>
+              <span id="splitSpentTotal" class="text-sm font-black tabular-nums text-rose-600 dark:text-rose-400">-0 /-</span>
+            </div>
+            <div id="splitSpendingsList" class="space-y-2 flex-1">
+              <!-- Red Spending items (including merged totals) injected here -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW B: WEEKLY / MONTHLY / YEARLY SUMMARY & ANALYTICS ==================== -->
+    <div id="summaryAnalyticsView" class="hidden space-y-5">
+      <!-- Period Selector Bar -->
+      <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button data-sumperiod="week" onclick="setSummaryPeriod('week')" class="sum-period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">This Week</button>
+          <button data-sumperiod="month" onclick="setSummaryPeriod('month')" class="sum-period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">This Month</button>
+          <button data-sumperiod="year" onclick="setSummaryPeriod('year')" class="sum-period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">This Year</button>
+          <button data-sumperiod="all" onclick="setSummaryPeriod('all')" class="sum-period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">All Time</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="exportCSV()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            Export CSV
+          </button>
+        </div>
+      </section>
+
+      <!-- Summary KPI Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5">
+          <span class="text-xs font-bold uppercase text-slate-400">Period Earnings</span>
+          <div id="sumIncome" class="mt-2 text-2xl sm:text-3xl font-black tabular-nums text-emerald-500">+0 /-</div>
+          <p id="sumIncomeMeta" class="mt-1 text-xs text-slate-400">0 entries</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5">
+          <span class="text-xs font-bold uppercase text-slate-400">Period Spendings</span>
+          <div id="sumExpense" class="mt-2 text-2xl sm:text-3xl font-black tabular-nums text-rose-500">-0 /-</div>
+          <p id="sumExpenseMeta" class="mt-1 text-xs text-slate-400">0 entries</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5">
+          <span class="text-xs font-bold uppercase text-slate-400">Period Net Savings</span>
+          <div id="sumNet" class="mt-2 text-2xl sm:text-3xl font-black tabular-nums">0 /-</div>
+          <p id="sumSavingsRate" class="mt-1 text-xs text-slate-400">Savings rate: 0%</p>
+        </div>
+      </section>
+
+      <!-- Charts & Top Repeated Expenses -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold">Earnings vs. Spendings Trend</h3>
+              <p class="text-xs text-slate-400">Daily or monthly breakdown in BDT</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Earned</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>Spent</span>
+            </div>
+          </div>
+          <div class="relative w-full h-60">
+            <canvas id="summaryTrendCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold">Top Spending Habits</h3>
+            <p class="text-xs text-slate-400 mb-3">Aggregated by item name across this period</p>
+            <div id="topHabitsList" class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+              <!-- Aggregated habits rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW C: 7-DAY DELETED FEED / TRASH BIN ==================== -->
+    <div id="trashBinView" class="hidden space-y-4">
+      <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/70 dark:border-slate-800">
+          <div>
+            <h3 class="text-base font-extrabold flex items-center gap-2">
+              <span>Deleted Feed (7-Day Recovery Bin)</span>
+              <span id="trashHeaderCount" class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-500">0</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Deleted entries stay saved locally for 7 days so you can restore them anytime. Older items auto-delete permanently.
+            </p>
+          </div>
+          <button id="emptyTrashBtn" onclick="emptyAllTrash()"
+            class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 transition min-h-[38px]">
+            Clear All Forever
+          </button>
+        </div>
+
+        <div id="deletedFeedList" class="mt-4 space-y-2.5">
+          <!-- Deleted recoverable items injected here -->
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ==================== MOBILE THUMB-FRIENDLY BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 backdrop-blur-xl bg-white/95 dark:bg-[#090d16]/95 border-t border-slate-200/80 dark:border-slate-800/80 px-2 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))]">
+    <div class="grid grid-cols-3 gap-1 max-w-md mx-auto">
+      <button id="mobNavDailyBtn" onclick="switchMainView('daily')"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-600 dark:text-emerald-400 font-bold text-[11px] min-h-[46px]">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <span>Today</span>
+      </button>
+
+      <button id="mobNavSummaryBtn" onclick="switchMainView('summary')"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-semibold text-[11px] min-h-[46px]">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span>Summary</span>
+      </button>
+
+      <button id="mobNavTrashBtn" onclick="switchMainView('trash')"
+        class="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-semibold text-[11px] min-h-[46px]">
+        <div class="relative">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span id="trashBadgeMobile" class="hidden absolute -top-1 -right-2.5 px-1.5 py-0.2 text-[9px] font-black rounded-full bg-rose-500 text-white">0</span>
+        </div>
+        <span>Deleted (7d)</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: SMART DUPLICATE & MERGE PROMPT ==================== -->
+  <div id="duplicateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-modal bg-white dark:bg-slate-900 border border-amber-500/40 rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0 text-xl">
+          ⚠️
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold">Possible Duplicate Detected</h3>
+          <p id="duplicateModalDesc" class="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            You already logged <strong>"Rickshaw vara"</strong> today. Is this a duplicate mistake or a real separate spending?
+          </p>
+        </div>
+      </div>
+
+      <!-- Existing entries preview box -->
+      <div id="duplicateExistingBox" class="mt-3 p-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+      </div>
+
+      <div class="mt-5 flex flex-col gap-2">
+        <button onclick="resolveDuplicate('merge')"
+          class="w-full py-3 px-4 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition min-h-[44px]">
+          🔗 Real Spending & Merge Together (Combine into 1 Box)
+        </button>
+        <button onclick="resolveDuplicate('separate')"
+          class="w-full py-3 px-4 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition min-h-[44px]">
+          ✓ Real Separate Entry (Keep as Individual Item)
+        </button>
+        <button onclick="resolveDuplicate('cancel')"
+          class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition min-h-[42px]">
+          ✕ Cancel (It Was a Duplicate)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD / EDIT WALLET ACCOUNT ==================== -->
+  <div id="walletModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-modal bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="walletModalTitle" class="text-base font-extrabold">Add Fund Account</h3>
+        <button onclick="closeModal('walletModal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <form onsubmit="saveWalletAccount(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editWalletId" />
+        <div>
+          <label class="block font-semibold mb-1">Account / Wallet Name</label>
+          <input type="text" id="walletNameInput" required placeholder="e.g., Nagad, Rocket, DBBL, Savings..."
+            class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-semibold" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Current Balance (BDT)</label>
+          <input type="number" id="walletBalanceInput" inputmode="decimal" step="any" required placeholder="0"
+            class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-extrabold tabular-nums" />
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="deleteWalletBtn" onclick="deleteWalletAccount()" class="hidden px-3 py-2 rounded-xl text-rose-500 font-bold hover:bg-rose-500/10 min-h-[40px]">
+            Delete
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('walletModal')" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold min-h-[40px]">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold min-h-[40px]">Save Account</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: TRANSFER BETWEEN ACCOUNTS ==================== -->
+  <div id="transferModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-modal bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold">Transfer Between Accounts</h3>
+        <button onclick="closeModal('transferModal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <form onsubmit="executeWalletTransfer(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">From Account</label>
+          <select id="transferFromSelect" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold"></select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">To Account</label>
+          <select id="transferToSelect" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold"></select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Amount (BDT)</label>
+          <input type="number" id="transferAmountInput" inputmode="decimal" step="any" min="1" required placeholder="500"
+            class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-extrabold tabular-nums" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('transferModal')" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold min-h-[40px]">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold min-h-[40px]">Transfer Funds</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: SETTINGS, DEFAULT WALLETS & CLOUD SYNC ==================== -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-modal bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl text-xs space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">App Settings, Defaults & Google Sheet Sync</h3>
+          <p class="text-slate-400">Default wallets, Chrome Phone App install & free Google Sheets backup</p>
+        </div>
+        <button onclick="closeModal('cloudModal')" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Default Wallets Configuration -->
+      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-3">
+        <div class="font-extrabold text-sm">Default Accounts for Quick Entry</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-rose-500 mb-1">Default Spending (-) Wallet</label>
+            <select id="settingsDefaultExpenseWallet"
+              class="w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold">
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-emerald-500 mb-1">Default Earning (+) Wallet</label>
+            <select id="settingsDefaultIncomeWallet"
+              class="w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold">
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chrome Android / iOS Install Guide -->
+      <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-slate-700 dark:text-slate-200 space-y-1">
+        <p class="font-bold text-emerald-500">Install as a Phone App (Chrome / Safari)</p>
+        <p>Open this GitHub Pages link in <strong>Chrome on Android</strong>, tap the <strong>⋮ (3-dots menu)</strong> at the top-right, and choose <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>. It works offline even in airplane mode!</p>
+      </div>
+
+      <div>
+        <label class="block font-bold mb-1">Online Backup Provider (Free)</label>
+        <select id="cloudProvider" onchange="toggleCloudFields()"
+          class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold">
+          <option value="none">Local Browser Storage Only (Offline-First)</option>
+          <option value="appscript">Google Sheets via Apps Script Webhook</option>
+        </select>
+      </div>
+
+      <div id="appscriptFields" class="hidden space-y-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+        <div class="font-extrabold text-sm">Connect Google Sheets — Step by Step</div>
+        <ol class="list-decimal pl-4 space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+          <li>Open your Google Sheet. Click <strong>Extensions → Apps Script</strong>.</li>
+          <li>Delete the code in the editor. Click <strong>📋 Copy Sheet Script</strong> below, then paste the code there.</li>
+          <li>Click the <strong>Save</strong> icon (💾) at the top of the editor.</li>
+          <li>Click <strong>Deploy → New deployment</strong>. Click the gear icon (⚙️) and choose <strong>Web app</strong>.</li>
+          <li>Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>. Click <strong>Deploy</strong>.</li>
+          <li>Google will show a warning: <strong>"Google hasn't verified this app"</strong>. This is normal. You wrote this script yourself, and Google does not check private scripts. Click <strong>Advanced</strong>, then <strong>Go to project (unsafe)</strong>, then <strong>Allow</strong>. This is safe: the script is the code you just pasted, and it only reads and writes your own sheet.</li>
+          <li>Copy the <strong>Web App URL</strong> (it ends with <strong>/exec</strong>) and paste it in the box below.</li>
+          <li>Click <strong>Test Link</strong>. When you see <strong>✅</strong>, click <strong>Save Settings &amp; Sync</strong> at the bottom. The app uses the link only after you save.</li>
+        </ol>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+          Sync works both ways: the app sends your entries to the sheet, and it also reads new rows from the sheet. To add an entry in the sheet, use the same columns: <strong>Date &amp; Time, Type (income or expense), Title, Amount (BDT), Account</strong>. The time part is optional (24-hour time, like 2026-12-16 18:45:00). Then tap the sync status button in the app.
+        </p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+          If you change the script later: <strong>Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy</strong>. Keep the <strong>/exec</strong> link private. Anyone who has the link can read and change the data in this sheet.
+        </p>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <label class="block font-bold text-slate-700 dark:text-slate-200">Paste Your Google Apps Script Web App URL</label>
+          <button type="button" onclick="copyAppsScriptTemplate()"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition shrink-0">
+            📋 Copy Sheet Script
+          </button>
+        </div>
+        <input type="url" id="gasUrl" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec"
+          oninput="clearGasTestResult()"
+          class="w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-medium" />
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="testGoogleSheetConnection()"
+            class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition shrink-0">
+            Test Link
+          </button>
+          <span id="gasTestResult" class="text-[11px] font-bold"></span>
+        </div>
+        <p id="gasTestReminder" class="hidden text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 leading-relaxed"></p>
+      </div>
+
+      <!-- Activity & Sync Log -->
+      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="font-extrabold text-sm">Activity & Sync Log</span>
+          <button type="button" onclick="clearActivityLog()" class="text-[11px] font-semibold text-slate-400 hover:text-rose-500 transition">Clear</button>
+        </div>
+        <div id="settingsLog" class="space-y-1 max-h-36 overflow-y-auto text-[11px] leading-relaxed">
+          <div class="text-slate-400">No messages yet.</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button onclick="saveCloudConfig()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold min-h-[42px]">Save Settings & Sync</button>
+        <button onclick="exportJSON()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold min-h-[42px]">Download JSON Backup</button>
+        <label class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold cursor-pointer min-h-[42px] flex items-center">
+          Restore JSON
+          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT CORE APPLICATION ==================== -->
+  <script>
+    // -------------------- STORAGE KEYS & INITIAL STATE --------------------
+    const KEYS = {
+      WALLETS: 'wf_bdt_wallets_v2',
+      TX: 'wf_bdt_transactions_v2',
+      DELETED: 'wf_bdt_deleted_feed_v2',
+      TITLES: 'wf_bdt_title_memory_v2',
+      SETTINGS: 'wf_bdt_settings_v2'
+    };
+
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+    const DEFAULT_WALLETS = [
+      { id: 'w_bank', name: 'Bank', balance: 5000 },
+      { id: 'w_bkash', name: 'Bkash', balance: 520 },
+      { id: 'w_cash', name: 'Cash', balance: 2100 }
+    ];
+
+    const DEFAULT_TITLE_MEMORY = [
+      { title: 'Rickshaw vara', count: 5, lastUsed: 0, lastType: 'expense' },
+      { title: 'Lunch', count: 3, lastUsed: 0, lastType: 'expense' },
+      { title: 'Tea & Snacks', count: 3, lastUsed: 0, lastType: 'expense' },
+      { title: 'Groceries', count: 2, lastUsed: 0, lastType: 'expense' },
+      { title: 'Client Payment', count: 2, lastUsed: 0, lastType: 'income' },
+      { title: 'Freelance', count: 2, lastUsed: 0, lastType: 'income' },
+      { title: 'Salami', count: 1, lastUsed: 0, lastType: 'income' }
+    ];
+
+    let deferredInstallPrompt = null;
+    let stateLoaded = false;
+    let suppressModifiedMark = false;
+    let activityLog = [];
+
+    let appState = {
+      wallets: [],
+      transactions: [],
+      deletedFeed: [],
+      titleMemory: [],
+      settings: {
+        theme: 'dark',
+        defaultExpenseWalletId: 'w_cash',
+        defaultIncomeWalletId: 'w_bank',
+        cloudProvider: 'none',
+        gasUrl: '',
+        lastModified: 0
+      },
+      selectedDate: '',        // YYYY-MM-DD
+      previewSplit: false,     // Allows previewing post-11:59 PM split on Today
+      expandedGroups: {},      // Tracks expanded merged groups
+      pendingEntry: null,      // Temporarily holds an entry awaiting duplicate resolution
+      manualWalletOverride: false,
+      summaryPeriod: 'month',
+      isSyncing: false,
+      lastSyncOk: false
+    };
+
+    // -------------------- PWA MANIFEST & SERVICE WORKER SETUP --------------------
+    function initPWA() {
+      // Listen for Chrome "beforeinstallprompt"
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      // Register the offline cache worker. sw.js must sit in the same folder as this HTML file.
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        const swUrl = new URL('sw.js', window.location.href.split('#')[0].split('?')[0]).href;
+        navigator.serviceWorker.register(swUrl).then(() => navigator.serviceWorker.ready).then((reg) => {
+          // Ask the worker to store this page right away so it opens offline.
+          if (reg.active) reg.active.postMessage({ type: 'CACHE_URLS', urls: [window.location.href.split('#')[0]] });
+        }).catch((e) => {
+          console.warn('Offline worker not registered. Put sw.js next to this HTML file.', e);
+        });
+      }
+    }
+
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          showToast('Installing AHM Tracker App to your Home Screen!', 'success');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        openModal('cloudModal');
+        showToast('Tap Chrome ⋮ Menu → "Add to Home screen" to install', 'info');
+      }
+    }
+
+    // -------------------- BOOTSTRAP --------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      loadState();
+      stateLoaded = true;
+      purgeExpiredDeletedFeed();
+      applyTheme();
+      appState.selectedDate = getTodayDateStr();
+      document.getElementById('selectedDateInput').value = appState.selectedDate;
+
+      renderWallets();
+      applyDefaultWalletForCurrentType();
+      renderQuickMemoryChips();
+      updateEntryTitlePlaceholder();
+      renderDailyView();
+      updateTrashBadges();
+      updateSyncStatusUI();
+
+      // Pull data from the cloud right after start (needed on a new phone, and when cloud data is newer)
+      if (appState.settings.cloudProvider !== 'none' && navigator.onLine) {
+        syncToCloud();
+      }
+
+      // Close autocomplete dropdown when tapping outside
+      document.addEventListener('click', (e) => {
+        const input = document.getElementById('entryTitle');
+        const dd = document.getElementById('titleSuggestionsDropdown');
+        if (input && dd && !input.contains(e.target) && !dd.contains(e.target)) {
+          dd.classList.add('hidden');
+        }
+      });
+
+      // Auto-check every 30 seconds for 11:59 PM split & expired trash
+      setInterval(() => {
+        purgeExpiredDeletedFeed();
+        renderDailyView();
+      }, 30000);
+
+      // Online / Offline listeners
+      window.addEventListener('online', () => {
+        updateSyncStatusUI();
+        showToast('Internet connected! Syncing pending changes...', 'info');
+        syncToCloud();
+      });
+
+      window.addEventListener('offline', () => {
+        updateSyncStatusUI();
+        showToast('Offline mode active. Changes saved locally.', 'warning');
+      });
+
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('summaryAnalyticsView').classList.contains('hidden')) {
+          renderSummaryAnalytics();
+        }
+      });
+    });
+
+    function loadState() {
+      try {
+        const w = localStorage.getItem(KEYS.WALLETS);
+        const t = localStorage.getItem(KEYS.TX);
+        const d = localStorage.getItem(KEYS.DELETED);
+        const m = localStorage.getItem(KEYS.TITLES);
+        const s = localStorage.getItem(KEYS.SETTINGS);
+
+        appState.wallets = w ? JSON.parse(w) : [...DEFAULT_WALLETS];
+        appState.transactions = t ? JSON.parse(t) : [];
+        appState.deletedFeed = d ? JSON.parse(d) : [];
+        appState.titleMemory = m ? JSON.parse(m) : [...DEFAULT_TITLE_MEMORY];
+        if (s) appState.settings = { ...appState.settings, ...JSON.parse(s) };
+
+        if (!w) saveWallets();
+        if (!m) saveTitleMemory();
+
+        // Old quick-pick items have no type yet. Give each one a type so
+        // Spending shows only spending items and Earning shows only earning items.
+        const incomeWords = ['client payment', 'freelance', 'salami', 'salary', 'bonus', 'commission', 'gift'];
+        let titleTypesChanged = false;
+        appState.titleMemory.forEach(item => {
+          if (!item || item.lastType) return;
+          const key = String(item.title || '').trim().toLowerCase();
+          const past = appState.transactions.find(t => t && t.title && String(t.title).trim().toLowerCase() === key);
+          if (past) {
+            item.lastType = past.type === 'income' ? 'income' : 'expense';
+          } else {
+            item.lastType = incomeWords.includes(key) ? 'income' : 'expense';
+          }
+          titleTypesChanged = true;
+        });
+        if (titleTypesChanged) saveTitleMemory();
+
+        // Entries that came from a sheet row with only a date got a midnight time. Mark them so the
+        // app does not show a fake "12:00 AM". Sorting still works because the date is kept.
+        let timeFlagChanged = false;
+        appState.transactions.forEach(tx => {
+          if (!tx || typeof tx !== 'object') return;
+          const noRealTime = !tx.timestamp || isNaN(new Date(tx.timestamp)) || tx.timeUnknown === true || isDateOnlyTimestamp(tx.timestamp, tx.dateStr);
+          if (!noRealTime) return;
+          // Try to get the real time back from the entry ID (app entries hold the creation time there)
+          const recovered = timestampFromIdAndDate(tx.id, tx.dateStr);
+          if (recovered) {
+            if (tx.timestamp !== recovered || tx.timeUnknown) {
+              tx.timestamp = recovered;
+              delete tx.timeUnknown;
+              timeFlagChanged = true;
+            }
+          } else {
+            if (!tx.timestamp || isNaN(new Date(tx.timestamp))) tx.timestamp = dateOnlyTimestamp(tx.dateStr);
+            if (!tx.timeUnknown) { tx.timeUnknown = true; timeFlagChanged = true; }
+          }
+        });
+        if (timeFlagChanged) saveTransactions();
+
+        // Ensure default Expense wallet resolves to Cash and default Earning wallet resolves to Bank if available
+        ensureValidDefaultWallets();
+
+        // Supabase was removed. Move old Supabase settings to local-only and drop the old keys.
+        let settingsCleaned = false;
+        if (appState.settings.cloudProvider === 'supabase') {
+          appState.settings.cloudProvider = 'none';
+          settingsCleaned = true;
+        }
+        if ('sbUrl' in appState.settings) { delete appState.settings.sbUrl; settingsCleaned = true; }
+        if ('sbKey' in appState.settings) { delete appState.settings.sbKey; settingsCleaned = true; }
+        if (settingsCleaned) saveSettings();
+
+        const cloudProviderEl = document.getElementById('cloudProvider');
+        const gasUrlEl = document.getElementById('gasUrl');
+
+        if (cloudProviderEl) cloudProviderEl.value = appState.settings.cloudProvider;
+        if (gasUrlEl) gasUrlEl.value = appState.settings.gasUrl || '';
+        toggleCloudFields();
+      } catch (e) {
+        console.error('Storage load error:', e);
+      }
+    }
+
+    function ensureValidDefaultWallets() {
+      if (!Array.isArray(appState.wallets) || appState.wallets.length === 0) {
+        appState.wallets = [...DEFAULT_WALLETS];
+      }
+      if (!appState.wallets.some(x => x.id === appState.settings.defaultExpenseWalletId)) {
+        const cashW = appState.wallets.find(x => x.name.toLowerCase() === 'cash');
+        appState.settings.defaultExpenseWalletId = cashW ? cashW.id : appState.wallets[0].id;
+      }
+      if (!appState.wallets.some(x => x.id === appState.settings.defaultIncomeWalletId)) {
+        const bankW = appState.wallets.find(x => x.name.toLowerCase() === 'bank');
+        appState.settings.defaultIncomeWalletId = bankW ? bankW.id : appState.wallets[0].id;
+      }
+    }
+
+    function markLocalModified() {
+      if (!stateLoaded || suppressModifiedMark) return;
+      appState.settings.lastModified = Date.now();
+      saveSettings();
+    }
+
+    function saveWallets() {
+      localStorage.setItem(KEYS.WALLETS, JSON.stringify(appState.wallets));
+      markLocalModified();
+    }
+
+    function saveTransactions() {
+      localStorage.setItem(KEYS.TX, JSON.stringify(appState.transactions));
+      markLocalModified();
+      updateSyncStatusUI();
+    }
+
+    function saveDeletedFeed() {
+      localStorage.setItem(KEYS.DELETED, JSON.stringify(appState.deletedFeed));
+      markLocalModified();
+      updateTrashBadges();
+    }
+
+    function saveTitleMemory() {
+      localStorage.setItem(KEYS.TITLES, JSON.stringify(appState.titleMemory));
+    }
+
+    function saveSettings() {
+      localStorage.setItem(KEYS.SETTINGS, JSON.stringify(appState.settings));
+    }
+
+    // -------------------- FORMATTING & DATE HELPERS --------------------
+    function formatBDT(num) {
+      const val = Math.round((Number(num) || 0) * 100) / 100;
+      return `${val.toLocaleString('en-US', {
+        minimumFractionDigits: val % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      })} /-`;
+    }
+
+    function getTodayDateStr() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().split('T')[0];
+    }
+
+    function isPost1159PM(dateStr) {
+      const todayStr = getTodayDateStr();
+      if (dateStr < todayStr) return true;
+      if (dateStr === todayStr) {
+        const now = new Date();
+        if (now.getHours() === 23 && now.getMinutes() >= 59) return true;
+        return appState.previewSplit;
+      }
+      return false;
+    }
+
+    // -------------------- THEME & VIEW NAVIGATION --------------------
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', appState.settings.theme === 'dark');
+    }
+
+    function toggleTheme() {
+      appState.settings.theme = appState.settings.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveSettings();
+      if (!document.getElementById('summaryAnalyticsView').classList.contains('hidden')) {
+        renderSummaryAnalytics();
+      }
+    }
+
+    function switchMainView(view) {
+      const dailyView = document.getElementById('dailyLedgerView');
+      const sumView = document.getElementById('summaryAnalyticsView');
+      const trashView = document.getElementById('trashBinView');
+
+      dailyView.classList.toggle('hidden', view !== 'daily');
+      sumView.classList.toggle('hidden', view !== 'summary');
+      trashView.classList.toggle('hidden', view !== 'trash');
+
+      // Desktop nav styles
+      const activeDesk = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm flex items-center gap-1.5';
+      const inactiveDesk = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5';
+
+      document.getElementById('navDailyBtn').className = view === 'daily' ? activeDesk : inactiveDesk;
+      document.getElementById('navSummaryBtn').className = view === 'summary' ? activeDesk : inactiveDesk;
+      document.getElementById('navTrashBtn').className = view === 'trash' ? activeDesk : inactiveDesk;
+
+      // Mobile bottom nav styles
+      const activeMob = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-600 dark:text-emerald-400 font-extrabold text-[11px] min-h-[46px]';
+      const inactiveMob = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-semibold text-[11px] min-h-[46px]';
+
+      document.getElementById('mobNavDailyBtn').className = view === 'daily' ? activeMob : inactiveMob;
+      document.getElementById('mobNavSummaryBtn').className = view === 'summary' ? activeMob : inactiveMob;
+      document.getElementById('mobNavTrashBtn').className = view === 'trash' ? activeMob : inactiveMob;
+
+      if (view === 'daily') {
+        renderDailyView();
+      } else if (view === 'summary') {
+        setSummaryPeriod(appState.summaryPeriod);
+      } else if (view === 'trash') {
+        purgeExpiredDeletedFeed();
+        renderDeletedFeedView();
+      }
+    }
+
+    // -------------------- 1. MAIN FUND & WALLETS MANAGEMENT --------------------
+    function renderWallets() {
+      const total = appState.wallets.reduce((sum, w) => sum + Number(w.balance || 0), 0);
+      const totalEl = document.getElementById('mainFundTotal');
+      const countEl = document.getElementById('walletCountLabel');
+      if (totalEl) totalEl.textContent = formatBDT(total);
+      if (countEl) {
+        countEl.textContent = `${appState.wallets.length} active ${appState.wallets.length === 1 ? 'account' : 'accounts'}`;
+      }
+
+      const row = document.getElementById('walletsRow');
+      if (!row) return;
+      row.innerHTML = appState.wallets.map(w => `
+        <button onclick="openEditWalletModal('${w.id}')" title="Click to edit ${escapeHTML(w.name)} balance"
+          class="group min-w-0 max-w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 transition text-left cursor-pointer min-h-[42px]">
+          <span class="text-xs font-semibold text-slate-300 break-words text-left">${escapeHTML(w.name)} :</span>
+          <span class="text-xs sm:text-sm font-extrabold tabular-nums text-white whitespace-nowrap">${formatBDT(w.balance)}</span>
+          <svg class="w-3 h-3 shrink-0 text-slate-400 opacity-60 group-hover:opacity-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+        </button>
+      `).join('') + `
+        <button onclick="openAddWalletModal()" title="Add New Fund Category"
+          class="shrink-0 flex items-center justify-center w-10 h-[42px] rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-black text-base transition cursor-pointer">
+          +
+        </button>
+      `;
+
+      const prevSelected = document.getElementById('entryWalletSelect').value;
+      const optionsHtml = appState.wallets.map(w =>
+        `<option value="${w.id}">${escapeHTML(w.name)} (${formatBDT(w.balance)})</option>`
+      ).join('');
+      document.getElementById('entryWalletSelect').innerHTML = optionsHtml;
+      document.getElementById('transferFromSelect').innerHTML = optionsHtml;
+      document.getElementById('transferToSelect').innerHTML = optionsHtml;
+
+      const plainOptionsHtml = appState.wallets.map(w =>
+        `<option value="${w.id}">${escapeHTML(w.name)}</option>`
+      ).join('');
+      document.getElementById('settingsDefaultExpenseWallet').innerHTML = plainOptionsHtml;
+      document.getElementById('settingsDefaultIncomeWallet').innerHTML = plainOptionsHtml;
+      document.getElementById('settingsDefaultExpenseWallet').value = appState.settings.defaultExpenseWalletId;
+      document.getElementById('settingsDefaultIncomeWallet').value = appState.settings.defaultIncomeWalletId;
+
+      if (prevSelected && appState.wallets.some(w => w.id === prevSelected)) {
+        document.getElementById('entryWalletSelect').value = prevSelected;
+      } else {
+        applyDefaultWalletForCurrentType();
+      }
+      updateDefaultWalletIndicators();
+    }
+
+    function applyDefaultWalletForCurrentType() {
+      const type = document.getElementById('entryType').value;
+      const targetId = type === 'income'
+        ? appState.settings.defaultIncomeWalletId
+        : appState.settings.defaultExpenseWalletId;
+
+      const select = document.getElementById('entryWalletSelect');
+      if (appState.wallets.some(w => w.id === targetId)) {
+        select.value = targetId;
+      }
+      appState.manualWalletOverride = false;
+      updateDefaultWalletIndicators();
+    }
+
+    function onManualWalletChange() {
+      appState.manualWalletOverride = true;
+      updateDefaultWalletIndicators();
+    }
+
+    function setCurrentWalletAsDefault() {
+      const type = document.getElementById('entryType').value;
+      const chosenId = document.getElementById('entryWalletSelect').value;
+      const wallet = appState.wallets.find(w => w.id === chosenId);
+      if (!wallet) return;
+
+      if (type === 'income') {
+        appState.settings.defaultIncomeWalletId = chosenId;
+      } else {
+        appState.settings.defaultExpenseWalletId = chosenId;
+      }
+      appState.manualWalletOverride = false;
+      saveSettings();
+      updateDefaultWalletIndicators();
+      showToast(`Default ${type === 'income' ? 'Earning (+)' : 'Spending (-)'} set to ${wallet.name}!`, 'success');
+    }
+
+    function updateDefaultWalletIndicators() {
+      const type = document.getElementById('entryType').value;
+      const currentWalletId = document.getElementById('entryWalletSelect').value;
+      const configuredDefaultId = type === 'income'
+        ? appState.settings.defaultIncomeWalletId
+        : appState.settings.defaultExpenseWalletId;
+
+      const starBtn = document.getElementById('setDefaultWalletStarBtn');
+      if (starBtn) {
+        const isDefault = currentWalletId === configuredDefaultId;
+        starBtn.textContent = isDefault ? '★' : '☆';
+        starBtn.className = isDefault
+          ? 'shrink-0 w-[44px] h-[46px] rounded-xl border border-amber-400/50 bg-amber-500/15 text-amber-400 flex items-center justify-center text-base transition'
+          : 'shrink-0 w-[44px] h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-400 flex items-center justify-center text-base transition hover:border-amber-400';
+      }
+
+      const expW = appState.wallets.find(w => w.id === appState.settings.defaultExpenseWalletId);
+      const incW = appState.wallets.find(w => w.id === appState.settings.defaultIncomeWalletId);
+      const pill = document.getElementById('defaultSummaryPill');
+      if (pill && expW && incW) {
+        pill.textContent = `Spend → ${expW.name} • Earn → ${incW.name}`;
+      }
+    }
+
+    function openAddWalletModal() {
+      document.getElementById('walletModalTitle').textContent = 'Add Fund Account';
+      document.getElementById('editWalletId').value = '';
+      document.getElementById('walletNameInput').value = '';
+      document.getElementById('walletBalanceInput').value = '';
+      document.getElementById('deleteWalletBtn').classList.add('hidden');
+      openModal('walletModal');
+    }
+
+    function openEditWalletModal(id) {
+      const w = appState.wallets.find(item => item.id === id);
+      if (!w) return;
+      document.getElementById('walletModalTitle').textContent = `Edit ${w.name}`;
+      document.getElementById('editWalletId').value = w.id;
+      document.getElementById('walletNameInput').value = w.name;
+      document.getElementById('walletBalanceInput').value = w.balance;
+      document.getElementById('deleteWalletBtn').classList.toggle('hidden', appState.wallets.length <= 1);
+      openModal('walletModal');
+    }
+
+    function saveWalletAccount(e) {
+      e.preventDefault();
+      const id = document.getElementById('editWalletId').value;
+      const name = document.getElementById('walletNameInput').value.trim();
+      const balance = parseFloat(document.getElementById('walletBalanceInput').value) || 0;
+      if (!name) return;
+
+      if (id) {
+        const idx = appState.wallets.findIndex(w => w.id === id);
+        if (idx !== -1) {
+          appState.wallets[idx].name = name;
+          appState.wallets[idx].balance = balance;
+        }
+        showToast(`${name} updated to ${formatBDT(balance)}`, 'success');
+      } else {
+        appState.wallets.push({
+          id: 'w_' + Date.now(),
+          name,
+          balance
+        });
+        showToast(`${name} account added!`, 'success');
+      }
+
+      saveWallets();
+      renderWallets();
+      closeModal('walletModal');
+      syncToCloud();
+    }
+
+    function deleteWalletAccount() {
+      const id = document.getElementById('editWalletId').value;
+      const w = appState.wallets.find(item => item.id === id);
+      if (!w || appState.wallets.length <= 1) return;
+      appState.wallets = appState.wallets.filter(item => item.id !== id);
+
+      // Point the default wallets somewhere valid if the removed account was a default
+      if (appState.settings.defaultExpenseWalletId === id) {
+        const cashW = appState.wallets.find(x => x.name.toLowerCase() === 'cash') || appState.wallets[0];
+        appState.settings.defaultExpenseWalletId = cashW.id;
+      }
+      if (appState.settings.defaultIncomeWalletId === id) {
+        const bankW = appState.wallets.find(x => x.name.toLowerCase() === 'bank') || appState.wallets[0];
+        appState.settings.defaultIncomeWalletId = bankW.id;
+      }
+      saveSettings();
+      saveWallets();
+      renderWallets();
+      applyDefaultWalletForCurrentType();
+      closeModal('walletModal');
+      showToast(`${w.name} account removed`, 'info');
+      syncToCloud();
+    }
+
+    function openTransferModal() {
+      if (appState.wallets.length < 2) {
+        showToast('Add at least 2 accounts to transfer funds', 'warning');
+        return;
+      }
+      renderWallets();
+      document.getElementById('transferToSelect').selectedIndex = 1;
+      document.getElementById('transferAmountInput').value = '';
+      openModal('transferModal');
+    }
+
+    function executeWalletTransfer(e) {
+      e.preventDefault();
+      const fromId = document.getElementById('transferFromSelect').value;
+      const toId = document.getElementById('transferToSelect').value;
+      const amt = parseFloat(document.getElementById('transferAmountInput').value);
+
+      if (fromId === toId) {
+        showToast('Choose two different accounts', 'warning');
+        return;
+      }
+      if (!amt || amt <= 0) return;
+
+      const fromW = appState.wallets.find(w => w.id === fromId);
+      const toW = appState.wallets.find(w => w.id === toId);
+      if (!fromW || !toW) return;
+
+      fromW.balance = Number(fromW.balance) - amt;
+      toW.balance = Number(toW.balance) + amt;
+
+      saveWallets();
+      renderWallets();
+      closeModal('transferModal');
+      showToast(`Transferred ${formatBDT(amt)} from ${fromW.name} to ${toW.name}`, 'success');
+      syncToCloud();
+    }
+
+    function adjustWalletBalance(walletId, type, deltaAmount, walletName) {
+      let w = appState.wallets.find(item => item.id === walletId);
+      // If that account was deleted (or came back from a cloud sheet with a new id), match it by name
+      if (!w && walletName) {
+        const normName = String(walletName).trim().toLowerCase();
+        w = appState.wallets.find(item => item.name.trim().toLowerCase() === normName);
+      }
+      // Never change the wrong account. If the account is gone, skip the balance change.
+      if (!w) return false;
+      if (type === 'income') {
+        w.balance = Number(w.balance) + Number(deltaAmount);
+      } else {
+        w.balance = Number(w.balance) - Number(deltaAmount);
+      }
+      saveWallets();
+      renderWallets();
+      return true;
+    }
+
+    // -------------------- 2. SMART "WHAT FOR" MEMORY & AUTOCOMPLETE --------------------
+    function recordTitleInMemory(rawTitle, type, amount) {
+      const clean = rawTitle.trim();
+      if (!clean) return;
+      const norm = clean.toLowerCase();
+      const idx = appState.titleMemory.findIndex(item => item.title.toLowerCase() === norm);
+      if (idx !== -1) {
+        appState.titleMemory[idx].title = clean;
+        appState.titleMemory[idx].count = (appState.titleMemory[idx].count || 1) + 1;
+        appState.titleMemory[idx].lastUsed = Date.now();
+        appState.titleMemory[idx].lastType = type;
+        appState.titleMemory[idx].lastAmount = amount;
+      } else {
+        appState.titleMemory.unshift({
+          title: clean,
+          count: 1,
+          lastUsed: Date.now(),
+          lastType: type,
+          lastAmount: amount
+        });
+      }
+      // Keep top 50 remembered titles
+      appState.titleMemory = appState.titleMemory
+        .sort((a, b) => (b.count - a.count) || (b.lastUsed - a.lastUsed))
+        .slice(0, 50);
+      saveTitleMemory();
+      renderQuickMemoryChips();
+    }
+
+    function openTitleSuggestions() {
+      const val = document.getElementById('entryTitle').value;
+      renderTitleSuggestions(val);
+    }
+
+    function renderTitleSuggestions(query = '') {
+      const dropdown = document.getElementById('titleSuggestionsDropdown');
+      const q = query.trim().toLowerCase();
+      const currentType = document.getElementById('entryType').value;
+
+      // Count how many times each title already appears on the currently selected day
+      const todayCounts = {};
+      appState.transactions
+        .filter(t => t.dateStr === appState.selectedDate && t.type === currentType)
+        .forEach(t => {
+          const k = t.title.trim().toLowerCase();
+          todayCounts[k] = (todayCounts[k] || 0) + 1;
+        });
+
+      const matches = appState.titleMemory
+        .filter(item => (item.lastType || 'expense') === currentType)
+        .filter(item => !q || item.title.toLowerCase().includes(q))
+        .sort((a, b) => {
+          const aToday = todayCounts[a.title.toLowerCase()] || 0;
+          const bToday = todayCounts[b.title.toLowerCase()] || 0;
+          if (bToday !== aToday) return bToday - aToday;
+          return (b.count || 1) - (a.count || 1);
+        })
+        .slice(0, 8);
+
+      if (matches.length === 0) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      dropdown.classList.remove('hidden');
+      dropdown.innerHTML = matches.map(item => {
+        const countToday = todayCounts[item.title.toLowerCase()] || 0;
+        return `
+          <button type="button" onclick="selectSuggestedTitle('${escapeAttr(item.title)}')"
+            class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition min-h-[44px]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs sm:text-sm font-bold truncate">${escapeHTML(item.title)}</span>
+              ${countToday > 0 ? `
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-600 dark:text-amber-400 shrink-0">
+                  ${countToday}x today (Mergeable)
+                </span>
+              ` : ''}
+            </div>
+            <span class="text-[11px] text-slate-400 shrink-0">Used ${item.count}x</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSuggestedTitle(title) {
+      document.getElementById('entryTitle').value = title;
+      document.getElementById('titleSuggestionsDropdown').classList.add('hidden');
+      document.getElementById('entryAmount').focus();
+    }
+
+    function renderQuickMemoryChips() {
+      const row = document.getElementById('quickMemoryChipsRow');
+      if (!row) return;
+      const currentType = document.getElementById('entryType').value;
+      const topItems = appState.titleMemory
+        .filter(item => (item.lastType || 'expense') === currentType)
+        .slice(0, 7);
+      if (topItems.length === 0) {
+        row.classList.add('hidden');
+        return;
+      }
+      row.classList.remove('hidden');
+      row.innerHTML = `<span class="text-[10px] font-bold uppercase text-slate-400 shrink-0 mr-1">Frequent:</span>` +
+        topItems.map(item => `
+          <button type="button" onclick="selectSuggestedTitle('${escapeAttr(item.title)}')"
+            class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-emerald-500/50 transition min-h-[32px]">
+            ${escapeHTML(item.title)}
+          </button>
+        `).join('');
+    }
+
+    // -------------------- 3. DAILY ENTRY, DUPLICATE CHECK & SMART MERGE --------------------
+    function updateEntryTitlePlaceholder() {
+      const input = document.getElementById('entryTitle');
+      if (!input) return;
+      const isIncome = document.getElementById('entryType').value === 'income';
+      input.placeholder = isIncome
+        ? 'How? e.g. Freelance, Salami...'
+        : 'What for? e.g. Rickshaw vara, Lunch...';
+    }
+
+    function setQuickEntryType(type) {
+      document.getElementById('entryType').value = type;
+      const expBtn = document.getElementById('entryTypeExpenseBtn');
+      const incBtn = document.getElementById('entryTypeIncomeBtn');
+
+      if (type === 'expense') {
+        expBtn.className = 'py-2 rounded-lg text-xs font-extrabold transition bg-rose-600 text-white shadow';
+        incBtn.className = 'py-2 rounded-lg text-xs font-extrabold transition text-slate-600 dark:text-slate-300';
+      } else {
+        incBtn.className = 'py-2 rounded-lg text-xs font-extrabold transition bg-emerald-600 text-white shadow';
+        expBtn.className = 'py-2 rounded-lg text-xs font-extrabold transition text-slate-600 dark:text-slate-300';
+      }
+
+      if (!appState.manualWalletOverride) {
+        applyDefaultWalletForCurrentType();
+      } else {
+        updateDefaultWalletIndicators();
+      }
+      updateEntryTitlePlaceholder();
+      renderQuickMemoryChips();
+      const dd = document.getElementById('titleSuggestionsDropdown');
+      if (dd && !dd.classList.contains('hidden')) {
+        renderTitleSuggestions(document.getElementById('entryTitle').value);
+      }
+    }
+
+    function handleEntrySubmit(e) {
+      e.preventDefault();
+      document.getElementById('titleSuggestionsDropdown').classList.add('hidden');
+
+      const type = document.getElementById('entryType').value;
+      const rawTitle = document.getElementById('entryTitle').value.trim();
+      const amount = parseFloat(document.getElementById('entryAmount').value);
+      const walletId = document.getElementById('entryWalletSelect').value;
+
+      if (!rawTitle || !amount || amount <= 0) return;
+
+      // Remember this "What for" entry for future suggestions
+      recordTitleInMemory(rawTitle, type, amount);
+
+      const wallet = appState.wallets.find(w => w.id === walletId) || appState.wallets[0];
+      const newEntry = {
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        dateStr: appState.selectedDate,
+        timestamp: new Date().toISOString(),
+        type,
+        title: rawTitle,
+        amount,
+        walletId: wallet ? wallet.id : 'w_cash',
+        walletName: wallet ? wallet.name : 'Cash',
+        mergeGroupId: null,
+        synced: false
+      };
+
+      // Check for same-day duplicate/repeated item name (case-insensitive)
+      const normalizedTitle = rawTitle.toLowerCase();
+      const sameDayMatches = appState.transactions.filter(
+        t => t.dateStr === appState.selectedDate &&
+             t.type === type &&
+             t.title.trim().toLowerCase() === normalizedTitle
+      );
+
+      if (sameDayMatches.length > 0) {
+        appState.pendingEntry = { newEntry, sameDayMatches };
+        showDuplicatePrompt(newEntry, sameDayMatches);
+        return;
+      }
+
+      commitNewEntry(newEntry, false);
+    }
+
+    function showDuplicatePrompt(newEntry, matches) {
+      const totalExisting = matches.reduce((s, m) => s + Number(m.amount), 0);
+      const exactAmountMatch = matches.some(m => Number(m.amount) === Number(newEntry.amount));
+
+      document.getElementById('duplicateModalDesc').innerHTML = exactAmountMatch
+        ? `You already logged <strong>"${escapeHTML(newEntry.title)}"</strong> (${formatBDT(newEntry.amount)}) earlier today. Is this an accidental duplicate or a real separate ${newEntry.type === 'income' ? 'earning' : 'spending'}?`
+        : `You already logged <strong>"${escapeHTML(newEntry.title)}"</strong> ${matches.length} ${matches.length === 1 ? 'time' : 'times'} today. Would you like to merge this new <strong>${formatBDT(newEntry.amount)}</strong> entry into a single combined total?`;
+
+      document.getElementById('duplicateExistingBox').innerHTML = `
+        <div class="flex justify-between font-bold text-slate-700 dark:text-slate-200">
+          <span>Already logged today (${matches.length}x):</span>
+          <span>${formatBDT(totalExisting)}</span>
+        </div>
+        <div class="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
+          <span>Combined total if merged (${matches.length + 1}x):</span>
+          <span>${formatBDT(totalExisting + Number(newEntry.amount))}</span>
+        </div>
+      `;
+
+      openModal('duplicateModal');
+    }
+
+    function resolveDuplicate(action) {
+      closeModal('duplicateModal');
+      if (!appState.pendingEntry) return;
+
+      const { newEntry, sameDayMatches } = appState.pendingEntry;
+      appState.pendingEntry = null;
+
+      if (action === 'cancel') {
+        showToast('Duplicate entry discarded', 'info');
+        return;
+      }
+
+      if (action === 'separate') {
+        commitNewEntry(newEntry, false);
+        return;
+      }
+
+      if (action === 'merge') {
+        // Assign shared mergeGroupId across all matching items + new entry
+        const existingGroupId = sameDayMatches.find(m => m.mergeGroupId)?.mergeGroupId;
+        const groupId = existingGroupId || ('grp_' + Date.now());
+
+        sameDayMatches.forEach(m => {
+          m.mergeGroupId = groupId;
+          m.synced = false;
+        });
+        newEntry.mergeGroupId = groupId;
+        commitNewEntry(newEntry, true);
+      }
+    }
+
+    function commitNewEntry(entry, wasMerged) {
+      appState.transactions.unshift(entry);
+      adjustWalletBalance(entry.walletId, entry.type, entry.amount, entry.walletName);
+      saveTransactions();
+      // Clear inputs & reset manual override to default wallet
+      document.getElementById('entryTitle').value = '';
+      document.getElementById('entryAmount').value = '';
+      applyDefaultWalletForCurrentType();
+
+      renderDailyView();
+      showToast(
+        wasMerged
+          ? `Merged "${entry.title}" into combined group!`
+          : `${entry.type === 'income' ? 'Earning' : 'Spending'} logged (${formatBDT(entry.amount)})`,
+        'success'
+      );
+      syncToCloud();
+    }
+
+    // Merge all same-title items on the selected day manually
+    function mergeAllByTitleOnDay(normalizedTitle, type) {
+      const matches = appState.transactions.filter(
+        t => t.dateStr === appState.selectedDate &&
+             t.type === type &&
+             t.title.trim().toLowerCase() === normalizedTitle
+      );
+      if (matches.length < 2) return;
+
+      const groupId = matches.find(m => m.mergeGroupId)?.mergeGroupId || ('grp_' + Date.now());
+      matches.forEach(m => {
+        m.mergeGroupId = groupId;
+        m.synced = false;
+      });
+
+      saveTransactions();
+      renderDailyView();
+      showToast(`Merged ${matches.length} "${matches[0].title}" entries!`, 'success');
+      syncToCloud();
+    }
+
+    function unmergeGroup(groupId) {
+      appState.transactions.forEach(t => {
+        if (t.mergeGroupId === groupId) {
+          t.mergeGroupId = null;
+          t.synced = false;
+        }
+      });
+      delete appState.expandedGroups[groupId];
+      saveTransactions();
+      renderDailyView();
+      showToast('Unmerged back into individual entries', 'info');
+    }
+
+    function toggleGroupExpand(groupId) {
+      appState.expandedGroups[groupId] = !appState.expandedGroups[groupId];
+      renderDailyView();
+    }
+
+    // -------------------- 4. INSTANT NO-CONFIRM DELETE + 7-DAY DELETED FEED BIN --------------------
+    function deleteSingleTransaction(txId) {
+      const idx = appState.transactions.findIndex(t => t.id === txId);
+      if (idx === -1) return;
+      const tx = appState.transactions[idx];
+
+      // Reverse the wallet balance impact immediately
+      const reverseType = tx.type === 'income' ? 'expense' : 'income';
+      adjustWalletBalance(tx.walletId, reverseType, tx.amount, tx.walletName);
+
+      // Remove from active transactions and archive into 7-day deletedFeed
+      appState.transactions.splice(idx, 1);
+      const trashEntry = {
+        ...tx,
+        mergeGroupId: null,
+        deletedAt: Date.now()
+      };
+      appState.deletedFeed.unshift(trashEntry);
+
+      saveTransactions();
+      saveDeletedFeed();
+      renderDailyView();
+
+      showUndoToast(`Deleted "${tx.title}" (${formatBDT(tx.amount)})`, () => {
+        restoreDeletedItem(trashEntry.id);
+      });
+      syncToCloud();
+    }
+
+    function deleteMergedGroup(groupId) {
+      const groupItems = appState.transactions.filter(t => t.mergeGroupId === groupId);
+      if (groupItems.length === 0) return;
+
+      const restoredIds = [];
+      groupItems.forEach(tx => {
+        const reverseType = tx.type === 'income' ? 'expense' : 'income';
+        adjustWalletBalance(tx.walletId, reverseType, tx.amount, tx.walletName);
+        appState.deletedFeed.unshift({
+          ...tx,
+          deletedAt: Date.now()
+        });
+        restoredIds.push(tx.id);
+      });
+
+      appState.transactions = appState.transactions.filter(t => t.mergeGroupId !== groupId);
+      saveTransactions();
+      saveDeletedFeed();
+      renderDailyView();
+
+      showUndoToast(`Deleted ${groupItems.length} merged "${groupItems[0].title}" items`, () => {
+        restoredIds.forEach(id => restoreDeletedItem(id, true));
+        renderDailyView();
+        showToast('Merged group restored!', 'success');
+      });
+      syncToCloud();
+    }
+
+    function purgeExpiredDeletedFeed() {
+      const now = Date.now();
+      const before = appState.deletedFeed.length;
+      appState.deletedFeed = appState.deletedFeed.filter(item => (now - Number(item.deletedAt || 0)) < SEVEN_DAYS_MS);
+      if (appState.deletedFeed.length !== before) {
+        saveDeletedFeed();
+      } else {
+        updateTrashBadges();
+      }
+    }
+
+    function restoreDeletedItem(deletedId, silent = false) {
+      const idx = appState.deletedFeed.findIndex(item => item.id === deletedId);
+      if (idx === -1) return;
+
+      const item = appState.deletedFeed[idx];
+      appState.deletedFeed.splice(idx, 1);
+
+      const { deletedAt, ...restoredTx } = item;
+      restoredTx.synced = false;
+      appState.transactions.unshift(restoredTx);
+      adjustWalletBalance(restoredTx.walletId, restoredTx.type, restoredTx.amount, restoredTx.walletName);
+
+      saveTransactions();
+      saveDeletedFeed();
+
+      if (!document.getElementById('trashBinView').classList.contains('hidden')) {
+        renderDeletedFeedView();
+      }
+      if (!silent) {
+        renderDailyView();
+        showToast(`Restored "${restoredTx.title}" (${formatBDT(restoredTx.amount)})`, 'success');
+      }
+      syncToCloud();
+    }
+
+    function permanentlyDeleteFromTrash(deletedId) {
+      appState.deletedFeed = appState.deletedFeed.filter(item => item.id !== deletedId);
+      saveDeletedFeed();
+      renderDeletedFeedView();
+      showToast('Permanently removed', 'info');
+    }
+
+    function emptyAllTrash() {
+      appState.deletedFeed = [];
+      saveDeletedFeed();
+      renderDeletedFeedView();
+      showToast('Deleted feed cleared', 'info');
+    }
+
+    function updateTrashBadges() {
+      const count = appState.deletedFeed.length;
+      const deskBadge = document.getElementById('trashBadgeDesktop');
+      const mobBadge = document.getElementById('trashBadgeMobile');
+      const headerCount = document.getElementById('trashHeaderCount');
+      const emptyBtn = document.getElementById('emptyTrashBtn');
+
+      if (deskBadge) {
+        deskBadge.textContent = count;
+        deskBadge.classList.toggle('hidden', count === 0);
+      }
+      if (mobBadge) {
+        mobBadge.textContent = count;
+        mobBadge.classList.toggle('hidden', count === 0);
+      }
+      if (headerCount) headerCount.textContent = count;
+      if (emptyBtn) emptyBtn.classList.toggle('hidden', count === 0);
+    }
+
+    function renderDeletedFeedView() {
+      updateTrashBadges();
+      const container = document.getElementById('deletedFeedList');
+      if (appState.deletedFeed.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400">
+            No deleted entries in the last 7 days. Anything you delete appears here automatically.
+          </div>
+        `;
+        return;
+      }
+
+      const now = Date.now();
+      container.innerHTML = appState.deletedFeed.map(item => {
+        const isInc = item.type === 'income';
+        const remainingMs = Math.max(0, SEVEN_DAYS_MS - (now - Number(item.deletedAt || now)));
+        const remDays = Math.floor(remainingMs / (24 * 60 * 60 * 1000));
+        const remHours = Math.floor((remainingMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs sm:text-sm font-extrabold truncate">${escapeHTML(item.title)}</span>
+                <span class="text-xs font-black tabular-nums ${isInc ? 'text-emerald-500' : 'text-rose-500'}">
+                  ${isInc ? '+' : '-'}${formatBDT(item.amount)}
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-1">
+                <span>Date: ${item.dateStr}</span>
+                <span>•</span>
+                <span>Wallet: ${escapeHTML(item.walletName)}</span>
+                <span>•</span>
+                <span class="text-amber-500 font-semibold">Auto-deletes in ${remDays}d ${remHours}h</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="restoreDeletedItem('${item.id}')"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white transition min-h-[40px]">
+                ↺ Add Back
+              </button>
+              <button onclick="permanentlyDeleteFromTrash('${item.id}')"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-rose-500/20 hover:text-rose-500 transition min-h-[40px]">
+                Delete Forever
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------- 5. DAILY LEDGER & POST-11:59 PM RENDERING --------------------
+    function onSelectedDateChange(val) {
+      if (!val) return;
+      appState.selectedDate = val;
+      appState.previewSplit = false;
+      renderDailyView();
+    }
+
+    function shiftSelectedDate(daysDelta) {
+      const parts = appState.selectedDate.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2] + daysDelta);
+      const offset = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - offset * 60000);
+      appState.selectedDate = local.toISOString().split('T')[0];
+      document.getElementById('selectedDateInput').value = appState.selectedDate;
+      appState.previewSplit = false;
+      renderDailyView();
+    }
+
+    function jumpToToday() {
+      appState.selectedDate = getTodayDateStr();
+      document.getElementById('selectedDateInput').value = appState.selectedDate;
+      appState.previewSplit = false;
+      renderDailyView();
+    }
+
+    function toggleSplitPreview() {
+      appState.previewSplit = !appState.previewSplit;
+      renderDailyView();
+    }
+
+    function renderDailyView() {
+      const todayStr = getTodayDateStr();
+      const isToday = appState.selectedDate === todayStr;
+      const splitMode = isPost1159PM(appState.selectedDate);
+
+      // Update Day Badge & Controls
+      const dayBadge = document.getElementById('dayBadge');
+      const jumpBtn = document.getElementById('jumpTodayBtn');
+      const previewBtn = document.getElementById('toggleSplitPreviewBtn');
+      const archiveStatus = document.getElementById('archiveStatusText');
+
+      if (isToday) {
+        dayBadge.textContent = 'TODAY';
+        dayBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+        jumpBtn.classList.add('hidden');
+        previewBtn.classList.remove('hidden');
+        previewBtn.textContent = appState.previewSplit ? 'Back to Live Feed' : 'Preview 11:59 PM Split';
+        archiveStatus.textContent = appState.previewSplit
+          ? 'Previewing Post-11:59 PM Side-by-Side Layout'
+          : 'Live Day Stream • Auto-organizes side-by-side after 11:59 PM';
+      } else {
+        dayBadge.textContent = appState.selectedDate < todayStr ? 'ARCHIVED DAY' : 'UPCOMING';
+        dayBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-indigo-500/15 text-indigo-600 dark:text-indigo-400';
+        jumpBtn.classList.remove('hidden');
+        previewBtn.classList.add('hidden');
+        archiveStatus.textContent = 'Past 11:59 PM • Organized into Earnings vs. Spendings';
+      }
+
+      // Filter day's transactions
+      const dayTxs = appState.transactions.filter(t => t.dateStr === appState.selectedDate);
+
+      // Compute day totals
+      const earned = dayTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+      const spent = dayTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+      const net = earned - spent;
+
+      document.getElementById('dayEarnedTotal').textContent = `+${formatBDT(earned)}`;
+      document.getElementById('daySpentTotal').textContent = `-${formatBDT(spent)}`;
+      const netEl = document.getElementById('dayNetTotal');
+      netEl.textContent = `${net > 0 ? '+' : net < 0 ? '-' : ''}${formatBDT(Math.abs(net))}`;
+      netEl.className = `mt-0.5 text-base sm:text-xl font-extrabold tabular-nums ${
+        net > 0 ? 'text-emerald-500' : net < 0 ? 'text-rose-500' : ''
+      }`;
+
+      // Check for unmerged repeated items on this day to show 1-click merge banner
+      checkUnmergedSuggestions(dayTxs);
+
+      // Build display items (collapsing merged groups into single summary cards)
+      const displayItems = buildDisplayItems(dayTxs);
+
+      const liveContainer = document.getElementById('liveStreamContainer');
+      const splitContainer = document.getElementById('postMidnightSplitContainer');
+
+      if (!splitMode) {
+        liveContainer.classList.remove('hidden');
+        splitContainer.classList.add('hidden');
+        document.getElementById('liveItemCount').textContent = `${dayTxs.length} ${dayTxs.length === 1 ? 'entry' : 'entries'}`;
+        renderItemList(document.getElementById('liveTransactionsList'), displayItems, 'No entries logged for this day yet. Add an Earning or Spending above!');
+      } else {
+        liveContainer.classList.add('hidden');
+        splitContainer.classList.remove('hidden');
+
+        const earningItems = displayItems.filter(i => i.type === 'income');
+        const spendingItems = displayItems.filter(i => i.type === 'expense');
+
+        document.getElementById('splitEarnedTotal').textContent = `+${formatBDT(earned)}`;
+        document.getElementById('splitSpentTotal').textContent = `-${formatBDT(spent)}`;
+
+        renderItemList(document.getElementById('splitEarningsList'), earningItems, 'No earnings recorded on this date.');
+        renderItemList(document.getElementById('splitSpendingsList'), spendingItems, 'No spendings recorded on this date.');
+      }
+    }
+
+    function checkUnmergedSuggestions(dayTxs) {
+      const banner = document.getElementById('mergeSuggestionBanner');
+      const actionsEl = document.getElementById('mergeSuggestionActions');
+      const textEl = document.getElementById('mergeSuggestionText');
+
+      // Find titles with 2+ items where at least one isn't merged yet
+      const map = {};
+      dayTxs.forEach(t => {
+        const key = `${t.type}::${t.title.trim().toLowerCase()}`;
+        if (!map[key]) map[key] = { title: t.title.trim(), norm: t.title.trim().toLowerCase(), type: t.type, items: [] };
+        map[key].items.push(t);
+      });
+
+      const candidates = Object.values(map).filter(g => {
+        if (g.items.length < 2) return false;
+        const groupIds = new Set(g.items.map(i => i.mergeGroupId).filter(Boolean));
+        return !(groupIds.size === 1 && g.items.every(i => i.mergeGroupId));
+      });
+
+      if (candidates.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      textEl.textContent = `Repeated items detected today — merge them into a single combined box:`;
+      actionsEl.innerHTML = candidates.map(c => {
+        const total = c.items.reduce((s, i) => s + Number(i.amount), 0);
+        return `
+          <button onclick="mergeAllByTitleOnDay('${escapeAttr(c.norm)}', '${c.type}')"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 hover:bg-amber-400 transition">
+            Merge "${escapeHTML(c.title)}" (${c.items.length}x = ${formatBDT(total)})
+          </button>
+        `;
+      }).join('');
+    }
+
+    // A time of exactly 00:00 local time (on the entry date) means the entry has a date but no real time.
+    // This happens when an entry comes from a sheet row that has only a date.
+    function isDateOnlyTimestamp(ts, dateStr) {
+      const d = new Date(ts);
+      if (isNaN(d)) return true;
+      if (d.getHours() !== 0 || d.getMinutes() !== 0 || d.getSeconds() !== 0 || d.getMilliseconds() !== 0) return false;
+      const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return !dateStr || ds === dateStr;
+    }
+
+    function dateOnlyTimestamp(dateStr) {
+      const d = new Date(String(dateStr || '') + 'T00:00:00');
+      return isNaN(d) ? new Date().toISOString() : d.toISOString();
+    }
+
+    // Entries made in the app have the creation time inside the ID: tx_<milliseconds>_<random>.
+    // Use it to get the real time back when a sheet row has only a date.
+    function timestampFromIdAndDate(id, dateStr) {
+      const m = String(id || '').match(/^tx_(\d{13})_/);
+      if (!m) return '';
+      const created = new Date(Number(m[1]));
+      if (isNaN(created)) return '';
+      const base = new Date(String(dateStr || '') + 'T00:00:00');
+      if (isNaN(base)) return '';
+      base.setHours(created.getHours(), created.getMinutes(), created.getSeconds(), 0);
+      return base.toISOString();
+    }
+
+    // "10:45 PM" for a real time, or "" when the time is not known (never show a fake 12:00 AM)
+    function formatEntryTime(tx) {
+      if (!tx || tx.timeUnknown || !tx.timestamp) return '';
+      const d = new Date(tx.timestamp);
+      if (isNaN(d)) return '';
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function buildDisplayItems(dayTxs) {
+      const groups = {};
+      const singles = [];
+
+      dayTxs.forEach(tx => {
+        if (tx.mergeGroupId) {
+          if (!groups[tx.mergeGroupId]) {
+            groups[tx.mergeGroupId] = {
+              isMerged: true,
+              groupId: tx.mergeGroupId,
+              type: tx.type,
+              title: tx.title,
+              items: [],
+              totalAmount: 0,
+              latestTimestamp: tx.timestamp
+            };
+          }
+          groups[tx.mergeGroupId].items.push(tx);
+          groups[tx.mergeGroupId].totalAmount += Number(tx.amount);
+          if (tx.timestamp > groups[tx.mergeGroupId].latestTimestamp) {
+            groups[tx.mergeGroupId].latestTimestamp = tx.timestamp;
+          }
+        } else {
+          singles.push({
+            isMerged: false,
+            type: tx.type,
+            title: tx.title,
+            tx,
+            latestTimestamp: tx.timestamp
+          });
+        }
+      });
+
+      // If a group somehow has only 1 item left after deletion, render as single
+      const validGroups = [];
+      Object.values(groups).forEach(g => {
+        if (g.items.length === 1) {
+          const one = g.items[0];
+          singles.push({ isMerged: false, type: one.type, title: one.title, tx: one, latestTimestamp: one.timestamp });
+        } else {
+          validGroups.push(g);
+        }
+      });
+
+      return [...validGroups, ...singles].sort((a, b) => new Date(b.latestTimestamp) - new Date(a.latestTimestamp));
+    }
+
+    function renderItemList(container, items, emptyMessage) {
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400">
+            ${emptyMessage}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        if (item.isMerged) {
+          const isInc = item.type === 'income';
+          const expanded = !!appState.expandedGroups[item.groupId];
+          const sign = isInc ? '+' : '-';
+          const boxStyle = isInc
+            ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-950 dark:text-emerald-100'
+            : 'bg-rose-500/10 border-rose-500/35 text-rose-950 dark:text-rose-100';
+          const amountColor = isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+
+          // Exact requested format: "Total Rickshaw Vara 5 times : -130 /-"
+          const mergedHeadline = `Total ${escapeHTML(item.title)} ${item.items.length} times : ${sign}${formatBDT(item.totalAmount)}`;
+
+          return `
+            <div class="rounded-2xl border p-3.5 sm:p-4 transition ${boxStyle}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-black uppercase ${isInc ? 'bg-emerald-500 text-slate-950' : 'bg-rose-600 text-white'}">
+                    MERGED ${item.items.length}x
+                  </span>
+                  <div class="text-xs sm:text-sm font-extrabold truncate ${amountColor}">
+                    ${mergedHeadline}
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="toggleGroupExpand('${item.groupId}')"
+                    class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/60 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 transition">
+                    ${expanded ? 'Hide' : 'Details'}
+                  </button>
+                  <button onclick="unmergeGroup('${item.groupId}')" title="Unmerge into separate items"
+                    class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/60 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 transition">
+                    Unmerge
+                  </button>
+                  <button onclick="deleteMergedGroup('${item.groupId}')" title="Delete entire merged group"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 transition">
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              ${expanded ? `
+                <div class="mt-3 pt-2.5 border-t border-black/10 dark:border-white/10 space-y-1.5">
+                  ${item.items.map((sub, i) => {
+                    const time = formatEntryTime(sub);
+                    return `
+                      <div class="flex items-center justify-between text-xs px-2 py-1 rounded-lg bg-white/50 dark:bg-slate-950/40">
+                        <span>#${i + 1}${time ? ` • ${time}` : ''} • <span class="font-semibold">${escapeHTML(sub.walletName)}</span></span>
+                        <div class="flex items-center gap-2">
+                          <span class="font-bold tabular-nums ${amountColor}">${sign}${formatBDT(sub.amount)}</span>
+                          <button onclick="deleteSingleTransaction('${sub.id}')" class="text-[10px] text-slate-400 hover:text-rose-500">✕</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        // Single Individual Transaction Card
+        const tx = item.tx;
+        const isInc = tx.type === 'income';
+        const timeStr = formatEntryTime(tx);
+
+        return `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
+                isInc
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+              }">
+                ${isInc ? '+' : '-'}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold truncate">${escapeHTML(tx.title)}</div>
+                <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                  ${timeStr ? `<span>${timeStr}</span><span>•</span>` : ''}
+                  <span class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 font-semibold text-slate-600 dark:text-slate-300">
+                    ${escapeHTML(tx.walletName)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="text-sm sm:text-base font-extrabold tabular-nums ${
+                isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+              }">
+                ${isInc ? '+' : '-'}${formatBDT(tx.amount)}
+              </span>
+              <button onclick="deleteSingleTransaction('${tx.id}')" title="Delete entry"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------- 4. WEEKLY / MONTHLY / YEARLY SUMMARY VIEW --------------------
+    function setSummaryPeriod(period) {
+      appState.summaryPeriod = period;
+      document.querySelectorAll('.sum-period-btn').forEach(btn => {
+        const active = btn.dataset.sumperiod === period;
+        btn.className = active
+          ? 'sum-period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-sm'
+          : 'sum-period-btn px-3.5 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+      });
+      renderSummaryAnalytics();
+    }
+
+    function renderSummaryAnalytics() {
+      const now = new Date();
+      const todayStr = getTodayDateStr();
+      // Start the 7-day window at midnight of 6 days ago, and stop at the end of today
+      const weekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const monthPrefix = todayStr.slice(0, 7); // YYYY-MM
+      const yearPrefix = todayStr.slice(0, 4);  // YYYY
+
+      const filtered = appState.transactions.filter(t => {
+        if (appState.summaryPeriod === 'week') {
+          const d = new Date(t.dateStr + 'T00:00:00');
+          return d >= weekAgo && d < tomorrow;
+        }
+        if (appState.summaryPeriod === 'month') return t.dateStr.startsWith(monthPrefix);
+        if (appState.summaryPeriod === 'year') return t.dateStr.startsWith(yearPrefix);
+        return true;
+      });
+
+      const incList = filtered.filter(t => t.type === 'income');
+      const expList = filtered.filter(t => t.type === 'expense');
+      const totalInc = incList.reduce((s, t) => s + Number(t.amount), 0);
+      const totalExp = expList.reduce((s, t) => s + Number(t.amount), 0);
+      const net = totalInc - totalExp;
+      const rate = totalInc > 0 ? Math.round(((totalInc - totalExp) / totalInc) * 100) : 0;
+
+      document.getElementById('sumIncome').textContent = `+${formatBDT(totalInc)}`;
+      document.getElementById('sumIncomeMeta').textContent = `${incList.length} earning entries`;
+      document.getElementById('sumExpense').textContent = `-${formatBDT(totalExp)}`;
+      document.getElementById('sumExpenseMeta').textContent = `${expList.length} spending entries`;
+
+      const netEl = document.getElementById('sumNet');
+      netEl.textContent = `${net < 0 ? '-' : '+'}${formatBDT(Math.abs(net))}`;
+      netEl.className = `mt-2 text-2xl sm:text-3xl font-black tabular-nums ${net >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
+      document.getElementById('sumSavingsRate').textContent = `Savings rate: ${rate}%`;
+
+      // Aggregate repeated expense titles
+      const habitMap = {};
+      expList.forEach(e => {
+        const key = e.title.trim().toLowerCase();
+        if (!habitMap[key]) habitMap[key] = { title: e.title.trim(), count: 0, total: 0 };
+        habitMap[key].count++;
+        habitMap[key].total += Number(e.amount);
+      });
+
+      const sortedHabits = Object.values(habitMap).sort((a, b) => b.total - a.total).slice(0, 8);
+      const habitsEl = document.getElementById('topHabitsList');
+      if (sortedHabits.length === 0) {
+        habitsEl.innerHTML = '<p class="text-xs text-slate-400">No spending records in this timeframe yet.</p>';
+      } else {
+        habitsEl.innerHTML = sortedHabits.map(h => {
+          const pct = totalExp > 0 ? Math.round((h.total / totalExp) * 100) : 0;
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+              <div class="flex justify-between text-xs font-bold">
+                <span>${escapeHTML(h.title)} <span class="text-slate-400 font-normal">(${h.count}x)</span></span>
+                <span class="text-rose-500 tabular-nums">-${formatBDT(h.total)} (${pct}%)</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mt-1.5 overflow-hidden">
+                <div class="h-full bg-rose-500 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      drawSummaryCanvas(filtered);
+    }
+
+    function drawSummaryCanvas(list) {
+      const canvas = document.getElementById('summaryTrendCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const isDark = appState.settings.theme === 'dark';
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.25)';
+
+      const buckets = {};
+      list.forEach(t => {
+        const key = appState.summaryPeriod === 'year' || appState.summaryPeriod === 'all'
+          ? t.dateStr.slice(0, 7)
+          : t.dateStr.slice(5); // MM-DD
+        if (!buckets[key]) buckets[key] = { income: 0, expense: 0 };
+        buckets[key][t.type] += Number(t.amount);
+      });
+
+      const keys = Object.keys(buckets).sort().slice(-10);
+      if (keys.length === 0) {
+        ctx.fillStyle = textColor;
+        ctx.font = '12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No data for this period', w / 2, h / 2);
+        return;
+      }
+
+      const maxVal = Math.max(...keys.map(k => Math.max(buckets[k].income, buckets[k].expense)), 10);
+      const padL = 46, padR = 14, padT = 14, padB = 26;
+      const cW = w - padL - padR;
+      const cH = h - padT - padB;
+
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (cH / 4) * i;
+        const val = Math.round(maxVal * (1 - i / 4));
+        ctx.strokeStyle = gridColor;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.fillText(val >= 1000 ? (val / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : val, padL - 6, y);
+      }
+
+      const step = cW / keys.length;
+      const barW = Math.min(18, Math.max(6, step * 0.28));
+      keys.forEach((k, idx) => {
+        const cx = padL + step * idx + step / 2;
+        const incH = (buckets[k].income / maxVal) * cH;
+        const expH = (buckets[k].expense / maxVal) * cH;
+
+        if (incH > 0) {
+          ctx.fillStyle = '#10b981';
+          ctx.fillRect(cx - barW - 2, padT + cH - incH, barW, incH);
+        }
+        if (expH > 0) {
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillRect(cx + 2, padT + cH - expH, barW, expH);
+        }
+
+        ctx.fillStyle = textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(k, cx, padT + cH + 6);
+      });
+    }
+
+    // -------------------- 5. OFFLINE-TO-ONLINE CLOUD SYNC & BACKUPS --------------------
+    function updateSyncStatusUI() {
+      const online = navigator.onLine;
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      const badge = document.getElementById('pendingBadge');
+      const pending = appState.transactions.filter(t => !t.synced).length;
+      const hasCloud = appState.settings.cloudProvider !== 'none';
+
+      if (hasCloud && pending > 0) {
+        badge.textContent = pending;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      if (!online) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        text.textContent = 'Offline • Queued';
+      } else if (appState.isSyncing) {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
+        text.textContent = 'Syncing...';
+      } else if (hasCloud) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse-dot';
+        text.textContent = (pending === 0 && appState.lastSyncOk)
+          ? 'Online • Sheet Synced'
+          : (pending > 0 ? 'Online • Sync Pending' : 'Online • Sync Ready');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        text.textContent = 'Online • Local';
+      }
+    }
+
+    function toggleCloudFields() {
+      const p = document.getElementById('cloudProvider').value;
+      document.getElementById('appscriptFields').classList.toggle('hidden', p !== 'appscript');
+    }
+
+    function saveCloudConfig() {
+      appState.settings.defaultExpenseWalletId = document.getElementById('settingsDefaultExpenseWallet').value;
+      appState.settings.defaultIncomeWalletId = document.getElementById('settingsDefaultIncomeWallet').value;
+      appState.settings.cloudProvider = document.getElementById('cloudProvider').value;
+      appState.settings.gasUrl = document.getElementById('gasUrl').value.trim();
+      clearGasTestResult();
+      saveSettings();
+      applyDefaultWalletForCurrentType();
+      updateSyncStatusUI();
+      closeModal('cloudModal');
+      showToast('Settings saved!', 'success');
+      if (appState.settings.cloudProvider !== 'none') syncToCloud(true);
+    }
+
+    function triggerManualSync() {
+      if (appState.settings.cloudProvider === 'none') {
+        openModal('cloudModal');
+        return;
+      }
+      syncToCloud(true);
+    }
+
+    function isFreshLocalState() {
+      if (appState.transactions.length > 0 || appState.deletedFeed.length > 0) return false;
+      if (appState.wallets.length !== DEFAULT_WALLETS.length) return false;
+      return DEFAULT_WALLETS.every(dw => appState.wallets.some(w =>
+        w.id === dw.id && w.name === dw.name && Number(w.balance) === Number(dw.balance)
+      ));
+    }
+
+    function getLocalUpdatedAtMs() {
+      let latest = Number(appState.settings.lastModified || 0);
+      appState.transactions.forEach(t => {
+        const ts = new Date(t.timestamp || 0).getTime();
+        if (ts > latest) latest = ts;
+      });
+      return latest;
+    }
+
+    async function fetchWithTimeout(url, options = {}, ms = 25000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      try {
+        return await fetch(url, { ...options, signal: ctrl.signal, cache: 'no-store' });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchAppsScriptJson(url) {
+      let lastStatus = 0;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        let res;
+        try {
+          res = await fetchWithTimeout(url);
+        } catch (err) {
+          if (err && err.name === 'AbortError') throw new Error('Google did not answer in time. Try again.');
+          throw new Error('Network blocked the request. Check your internet and try again.');
+        }
+        lastStatus = res.status;
+        // Google Apps Script sometimes sends a short-lived 503. Try one more time before giving up.
+        if (lastStatus === 503 && attempt === 0) {
+          await new Promise(r => setTimeout(r, 1500));
+          continue;
+        }
+        if (res.ok) {
+          const text = await res.text();
+          try {
+            return JSON.parse(text);
+          } catch {
+            throw new Error('The link did not return data. Deploy the script as a Web App with access "Anyone", then use the /exec link.');
+          }
+        }
+        break;
+      }
+      if (lastStatus === 503) {
+        throw new Error('Google returned HTTP 503. Open Apps Script > Deploy > Manage deployments, set "Who has access" to "Anyone", deploy a new version (URL ends with /exec), then test again. If it is already set, Google may be busy: wait 1 minute.');
+      }
+      throw new Error(`HTTP ${lastStatus}`);
+    }
+
+    function normalizeSheetDate(value) {
+      if (value instanceof Date && !isNaN(value)) {
+        const offset = value.getTimezoneOffset();
+        return new Date(value.getTime() - offset * 60000).toISOString().split('T')[0];
+      }
+      const s = String(value == null ? '' : value).trim();
+      if (!s) return '';
+      // Excel serial date, e.g. 46371
+      if (/^\d{5}(\.\d+)?$/.test(s)) {
+        const serial = Math.floor(Number(s));
+        if (serial > 20000 && serial < 80000) {
+          return new Date(Date.UTC(1899, 11, 30) + serial * 86400000).toISOString().split('T')[0];
+        }
+      }
+      // 2026-12-15 or 2026-12-5
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) {
+        return `${m[1]}-${String(Number(m[2])).padStart(2, '0')}-${String(Number(m[3])).padStart(2, '0')}`;
+      }
+      // 15/12/2026, 12-15-2026, 15.12.26
+      m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?:[,\s].*)?$/);
+      if (m) {
+        const a = Number(m[1]), b = Number(m[2]);
+        let year = Number(m[3]);
+        if (m[3].length === 2) year += year < 70 ? 2000 : 1900;
+        const day = a > 12 ? a : b;
+        const month = a > 12 ? b : a;
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+          return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+      }
+      // "Mon Dec 15 2026 00:00:00 GMT+0600 (...)", "Dec 15, 2026", "15 Dec 2026"
+      const monthNames = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+      m = s.match(/([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})/);
+      if (m) {
+        const mo = monthNames[m[1].slice(0, 3).toLowerCase()];
+        if (mo) return `${m[3]}-${String(mo).padStart(2, '0')}-${String(Number(m[2])).padStart(2, '0')}`;
+      }
+      m = s.match(/(\d{1,2})\s+([A-Za-z]{3,9}),?\s+(\d{4})/);
+      if (m) {
+        const mo = monthNames[m[2].slice(0, 3).toLowerCase()];
+        if (mo) return `${m[3]}-${String(mo).padStart(2, '0')}-${String(Number(m[1])).padStart(2, '0')}`;
+      }
+      const d = new Date(s);
+      if (!isNaN(d)) {
+        const offset = d.getTimezoneOffset();
+        return new Date(d.getTime() - offset * 60000).toISOString().split('T')[0];
+      }
+      return '';
+    }
+
+    function normalizeSheetAmount(value) {
+      if (typeof value === 'number') return isFinite(value) ? value : 0;
+      const n = parseFloat(String(value == null ? '' : value).replace(/[^0-9.\-]/g, ''));
+      return isNaN(n) ? 0 : n;
+    }
+
+    function normalizeSheetType(value) {
+      const s = String(value == null ? '' : value).trim().toLowerCase();
+      if (s.startsWith('inc') || s.startsWith('earn') || s === '+' || s.includes('আয়')) return 'income';
+      return 'expense';
+    }
+
+    function normalizeCloudTransaction(t, idx) {
+      if (!t || typeof t !== 'object') return null;
+      const title = String(t.title == null ? '' : t.title).trim();
+      const dateStr = normalizeSheetDate(t.dateStr);
+      if (!title || !dateStr) return null;
+      // Use the sheet time when it has one. If the row has only a date, try the time inside the entry ID.
+      const rawTs = (t.timestamp && !isNaN(new Date(t.timestamp))) ? String(t.timestamp) : '';
+      const noTime = !rawTs || isDateOnlyTimestamp(rawTs, dateStr);
+      const id = String(t.id || ('tx_sheet_' + idx + '_' + Date.now()));
+      const recoveredTs = noTime ? timestampFromIdAndDate(id, dateStr) : '';
+      return {
+        id,
+        dateStr,
+        timestamp: noTime ? (recoveredTs || dateOnlyTimestamp(dateStr)) : rawTs,
+        timeUnknown: noTime && !recoveredTs,
+        type: normalizeSheetType(t.type),
+        title,
+        amount: normalizeSheetAmount(t.amount),
+        walletId: t.walletId ? String(t.walletId) : '',
+        walletName: String(t.walletName || 'Cash').trim() || 'Cash',
+        mergeGroupId: t.mergeGroupId || null,
+        synced: true
+      };
+    }
+
+    function txFingerprint(t) {
+      return [
+        t.dateStr,
+        t.type,
+        String(t.title || '').trim().toLowerCase(),
+        Number(t.amount) || 0,
+        String(t.walletName || '').trim().toLowerCase()
+      ].join('|');
+    }
+
+    async function fetchCloudSnapshot(provider) {
+      if (provider === 'appscript') {
+        if (!appState.settings.gasUrl) throw new Error('Missing Google Apps Script URL');
+        const data = await fetchAppsScriptJson(appState.settings.gasUrl);
+        if (!data || typeof data !== 'object') return null;
+        if (!Array.isArray(data.wallets) && !Array.isArray(data.transactions)) {
+          throw new Error('The sheet script sent no data back. In the app, click "📋 Copy Sheet Script". In Apps Script, paste it over the old code, then Deploy → Manage deployments → Edit → New version → Deploy.');
+        }
+        const hasData = (data.transactions && data.transactions.length > 0) || (data.wallets && data.wallets.length > 0);
+        if (!hasData) return null;
+        return { wallets: data.wallets || [], transactions: data.transactions || [], updatedAt: data.updatedAt || '' };
+      }
+      return null;
+    }
+
+    function applyCloudSnapshot(snapshot) {
+      suppressModifiedMark = true;
+      try {
+        if (Array.isArray(snapshot.wallets) && snapshot.wallets.length > 0) {
+          appState.wallets = snapshot.wallets
+            .filter(w => w && String(w.name || '').trim())
+            .map((w, i) => ({
+              id: String(w.id || ('w_cloud_' + i)),
+              name: String(w.name).trim(),
+              balance: normalizeSheetAmount(w.balance)
+            }));
+        }
+        ensureValidDefaultWallets();
+        if (Array.isArray(snapshot.transactions)) {
+          appState.transactions = snapshot.transactions
+            .map((t, i) => normalizeCloudTransaction(t, i))
+            .filter(Boolean)
+            .map(t => {
+              let walletId = t.walletId && appState.wallets.some(w => w.id === t.walletId) ? t.walletId : null;
+              const matched = appState.wallets.find(w => w.name.trim().toLowerCase() === t.walletName.trim().toLowerCase());
+              if (!walletId) walletId = matched ? matched.id : appState.wallets[0].id;
+              t.walletId = walletId;
+              t.walletName = (appState.wallets.find(w => w.id === walletId) || appState.wallets[0]).name;
+              return t;
+            });
+        }
+        const cloudMs = snapshot.updatedAt ? (new Date(snapshot.updatedAt).getTime() || 0) : 0;
+        appState.settings.lastModified = cloudMs || Date.now();
+        saveWallets();
+        saveTransactions();
+        saveSettings();
+      } finally {
+        suppressModifiedMark = false;
+      }
+
+      renderWallets();
+      applyDefaultWalletForCurrentType();
+      renderDailyView();
+      updateTrashBadges();
+    }
+
+    // Add entries from the sheet that are not on this device yet. Local entries stay.
+    function mergeCloudIntoLocal(cloud) {
+      const result = { added: 0, skipped: 0, dates: [] };
+      suppressModifiedMark = true;
+      try {
+        // Add accounts that exist in the sheet but not on this device
+        (cloud.wallets || []).forEach((w, i) => {
+          if (!w || !String(w.name || '').trim()) return;
+          const name = String(w.name).trim();
+          const exists = appState.wallets.some(lw => lw.name.trim().toLowerCase() === name.toLowerCase());
+          if (!exists) {
+            appState.wallets.push({
+              id: String(w.id || ('w_cloud_' + i + '_' + Date.now())),
+              name,
+              balance: normalizeSheetAmount(w.balance)
+            });
+          }
+        });
+        ensureValidDefaultWallets();
+
+        const deletedIds = new Set(appState.deletedFeed.map(d => String(d.id)));
+        const knownIds = new Set(appState.transactions.map(t => String(t.id)));
+        const knownPrints = new Set(appState.transactions.map(txFingerprint));
+
+        (cloud.transactions || []).forEach((raw, idx) => {
+          const t = normalizeCloudTransaction(raw, idx);
+          if (!t) { result.skipped++; return; }
+          if (deletedIds.has(t.id)) return;
+          if (knownIds.has(t.id) || knownPrints.has(txFingerprint(t))) return;
+          const wallet = appState.wallets.find(w => w.name.trim().toLowerCase() === t.walletName.trim().toLowerCase())
+            || appState.wallets.find(w => w.id === t.walletId)
+            || appState.wallets[0];
+          t.walletId = wallet.id;
+          t.walletName = wallet.name;
+          t.synced = true;
+          appState.transactions.push(t);
+          // Apply the entry to the account balance, the same way a normal entry does
+          if (t.type === 'income') wallet.balance = Number(wallet.balance) + t.amount;
+          else wallet.balance = Number(wallet.balance) - t.amount;
+          knownIds.add(t.id);
+          knownPrints.add(txFingerprint(t));
+          if (!result.dates.includes(t.dateStr)) result.dates.push(t.dateStr);
+          result.added++;
+        });
+
+        saveWallets();
+        saveTransactions();
+      } finally {
+        suppressModifiedMark = false;
+      }
+
+      if (result.added > 0) {
+        renderWallets();
+        applyDefaultWalletForCurrentType();
+        renderDailyView();
+        updateTrashBadges();
+      }
+      return result;
+    }
+
+    async function syncToCloud(manual = false) {
+      const provider = appState.settings.cloudProvider;
+      if (provider === 'none' || !navigator.onLine || appState.isSyncing) return;
+
+      appState.isSyncing = true;
+      updateSyncStatusUI();
+
+      try {
+        const cloud = await fetchCloudSnapshot(provider);
+        const cloudHasData = !!(cloud && (
+          (Array.isArray(cloud.transactions) && cloud.transactions.length > 0) ||
+          (Array.isArray(cloud.wallets) && cloud.wallets.length > 0)
+        ));
+        const wasFresh = isFreshLocalState();
+        let addedFromSheet = 0;
+        let skippedFromSheet = 0;
+        let addedDates = [];
+        let restored = false;
+        const sheetRowCount = cloud && Array.isArray(cloud.transactions) ? cloud.transactions.length : 0;
+
+        // New device with no local data: take the sheet copy as it is.
+        // Otherwise: keep local data and add the entries that are only in the sheet.
+        if (cloudHasData && wasFresh) {
+          applyCloudSnapshot(cloud);
+          restored = true;
+        } else if (cloudHasData) {
+          const merge = mergeCloudIntoLocal(cloud);
+          addedFromSheet = merge.added;
+          skippedFromSheet = merge.skipped;
+          addedDates = merge.dates;
+        }
+
+        // Send the merged data back so the sheet and the app match.
+        const snapshot = {
+          wallets: appState.wallets,
+          transactions: appState.transactions,
+          updatedAt: new Date().toISOString()
+        };
+
+        if (provider === 'appscript') {
+          if (!appState.settings.gasUrl) throw new Error('Missing Google Apps Script URL');
+          const res = await fetchWithTimeout(appState.settings.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(snapshot)
+          });
+          if (res.status === 503) throw new Error('Google returned HTTP 503. Check the deployment access ("Anyone") and try again.');
+          if (!res.ok) throw new Error(`Sheet HTTP ${res.status}`);
+        }
+
+        suppressModifiedMark = true;
+        try {
+          appState.transactions.forEach(t => { t.synced = true; });
+          appState.settings.lastModified = new Date(snapshot.updatedAt).getTime();
+          saveTransactions();
+          saveSettings();
+        } finally {
+          suppressModifiedMark = false;
+        }
+        appState.lastSyncOk = true;
+        logEvent(
+          `Sheet check: ${sheetRowCount} row(s) read from the sheet, ${addedFromSheet} new added to this device` +
+          (skippedFromSheet ? `, ${skippedFromSheet} skipped (missing date or title)` : '') + '.',
+          'info'
+        );
+        if (restored) {
+          showToast('Restored your data from your Google Sheet backup!', 'success');
+        } else if (addedFromSheet > 0) {
+          const otherDates = addedDates.filter(d => d !== appState.selectedDate);
+          if (otherDates.length > 0) {
+            showToast(`Downloaded ${addedFromSheet} ${addedFromSheet === 1 ? 'entry' : 'entries'} from your Google Sheet. Date: ${otherDates.join(', ')}. Pick that date in the date box to see them.`, 'success');
+          } else {
+            showToast(`Downloaded ${addedFromSheet} ${addedFromSheet === 1 ? 'entry' : 'entries'} from your Google Sheet!`, 'success');
+          }
+        } else if (manual) {
+          if (cloudHasData) {
+            showToast('Synced with Google Sheet. No new rows in the sheet.', 'success');
+          } else {
+            logEvent('The sheet has no rows yet. Your entries were sent to the sheet.', 'info');
+            showToast('Synced wallets & transactions with Google Sheet!', 'success');
+          }
+        }
+      } catch (err) {
+        appState.lastSyncOk = false;
+        logEvent(`Sync failed: ${err.message}`, 'warning');
+        if (manual) showToast(`Sync error: ${err.message}`, 'warning');
+      } finally {
+        suppressModifiedMark = false;
+        appState.isSyncing = false;
+        updateSyncStatusUI();
+      }
+    }
+
+    function getGoogleAppsScriptTemplate() {
+      return `function doPost(e) {
+  try {
+    const data = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const tz = ss.getSpreadsheetTimeZone();
+
+    // Date + 24-hour time for each entry (the date comes from the entry date, the time from when it was saved)
+    function toDateTime(t) {
+      const dateStr = String(t.dateStr || '').slice(0, 10);
+      if (t.timeUnknown) return dateStr;
+      const d = t.timestamp ? new Date(t.timestamp) : null;
+      if (d && !isNaN(d.getTime())) {
+        return dateStr + ' ' + Utilities.formatDate(d, tz, 'HH:mm:ss');
+      }
+      return dateStr;
+    }
+
+    // 1. Update Main Fund / Wallets tab
+    let wSheet = ss.getSheetByName('Wallets') || ss.insertSheet('Wallets');
+    wSheet.clearContents();
+    wSheet.appendRow(['Account Name', 'Balance (BDT)', 'Updated At']);
+    (data.wallets || []).forEach(w => {
+      wSheet.appendRow([w.name, Number(w.balance) || 0, data.updatedAt || new Date().toISOString()]);
+    });
+
+    // 2. Update Transactions tab
+    let tSheet = ss.getSheetByName('Transactions') || ss.insertSheet('Transactions');
+    tSheet.clearContents();
+    tSheet.appendRow(['Date & Time', 'Type', 'Title', 'Amount (BDT)', 'Account', 'Merged Group', 'ID']);
+    const txList = data.transactions || [];
+    // Keep column A as plain text, so the sheet never hides the time (some date formats show the date only)
+    if (txList.length > 0) {
+      tSheet.getRange(1, 1, txList.length + 1, 1).setNumberFormat('@');
+    }
+    txList.forEach(t => {
+      tSheet.appendRow([toDateTime(t), t.type, t.title, Number(t.amount) || 0, t.walletName, t.mergeGroupId || '', t.id]);
+    });
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const wSheet = ss.getSheetByName('Wallets');
+  const tSheet = ss.getSheetByName('Transactions');
+  const wallets = [];
+  const transactions = [];
+  let updatedAt = '';
+
+  function toDateStr(v) {
+    if (v instanceof Date && !isNaN(v)) {
+      return Utilities.formatDate(v, ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+    }
+    const s = String(v || '').trim();
+    const m1 = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+    if (m1) return m1[1] + '-' + ('0' + m1[2]).slice(-2) + '-' + ('0' + m1[3]).slice(-2);
+    const m = s.match(/^(\\d{1,2})[\\/\\-.](\\d{1,2})[\\/\\-.](\\d{2,4})(?:[,\\s].*)?$/);
+    if (m) {
+      const a = Number(m[1]), b = Number(m[2]);
+      const day = a > 12 ? a : b;
+      const month = a > 12 ? b : a;
+      return m[3] + '-' + ('0' + month).slice(-2) + '-' + ('0' + day).slice(-2);
+    }
+    return s;
+  }
+
+  function toTimestamp(v) {
+    // Returns '' when the cell has only a date (no time), so the app shows no fake time
+    if (v instanceof Date && !isNaN(v)) {
+      if (v.getHours() === 0 && v.getMinutes() === 0 && v.getSeconds() === 0 && v.getMilliseconds() === 0) return '';
+      return v.toISOString();
+    }
+    const s = String(v || '').trim();
+    const m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})[ T](\\d{1,2}):(\\d{2})(?::(\\d{2}))?/);
+    if (m) {
+      if (Number(m[4]) === 0 && Number(m[5]) === 0 && Number(m[6] || 0) === 0) return '';
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] || 0));
+      if (!isNaN(d)) return d.toISOString();
+    }
+    return '';
+  }
+
+  function toAmount(v) {
+    if (typeof v === 'number') return v;
+    const n = parseFloat(String(v || '').replace(/[^0-9.\\-]/g, ''));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function toType(v) {
+    const s = String(v || '').trim().toLowerCase();
+    if (s.indexOf('inc') === 0 || s.indexOf('earn') === 0 || s === '+' || s.indexOf('আয়') !== -1) return 'income';
+    return 'expense';
+  }
+
+  if (wSheet && wSheet.getLastRow() > 1) {
+    const rows = wSheet.getRange(2, 1, wSheet.getLastRow() - 1, 3).getValues();
+    rows.forEach((r, idx) => {
+      if (r[0]) wallets.push({ id: 'w_sheet_' + idx, name: String(r[0]).trim(), balance: toAmount(r[1]) });
+      if (idx === 0 && r[2]) updatedAt = (r[2] instanceof Date) ? r[2].toISOString() : String(r[2]);
+    });
+  }
+
+  if (tSheet && tSheet.getLastRow() > 1) {
+    const rows = tSheet.getRange(2, 1, tSheet.getLastRow() - 1, 7).getValues();
+    rows.forEach((r, idx) => {
+      if (r[2]) {
+        transactions.push({
+          id: String(r[6] || ('tx_sheet_' + idx)),
+          dateStr: toDateStr(r[0]),
+          type: toType(r[1]),
+          title: String(r[2]).trim(),
+          amount: toAmount(r[3]),
+          walletId: 'w_cash',
+          walletName: String(r[4] || 'Cash').trim(),
+          mergeGroupId: r[5] ? String(r[5]) : null,
+          timestamp: toTimestamp(r[0]),
+          synced: true
+        });
+      }
+    });
+  }
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ wallets, transactions, updatedAt }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+`;
+    }
+
+    function copyAppsScriptTemplate() {
+      const code = getGoogleAppsScriptTemplate();
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Google Sheet script copied! Paste in Extensions → Apps Script.', 'success');
+      } catch {
+        showToast('Could not copy automatically', 'warning');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function clearGasTestResult() {
+      const res = document.getElementById('gasTestResult');
+      const rem = document.getElementById('gasTestReminder');
+      if (res) { res.textContent = ''; res.className = 'text-[11px] font-bold'; }
+      if (rem) { rem.textContent = ''; rem.classList.add('hidden'); }
+    }
+
+    function setGasTestResult(ok, text, reminder) {
+      const res = document.getElementById('gasTestResult');
+      const rem = document.getElementById('gasTestReminder');
+      if (res) {
+        res.textContent = text;
+        res.className = 'text-[11px] font-bold ' + (ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500');
+      }
+      if (rem) {
+        if (reminder) { rem.textContent = reminder; rem.classList.remove('hidden'); }
+        else { rem.textContent = ''; rem.classList.add('hidden'); }
+      }
+    }
+
+    async function testGoogleSheetConnection() {
+      clearGasTestResult();
+      const url = document.getElementById('gasUrl').value.trim();
+      if (!url) {
+        setGasTestResult(false, '❌ Paste your link first');
+        showToast('Paste your Google Apps Script Web App URL first', 'warning');
+        return;
+      }
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/(exec|dev)$/.test(url)) {
+        setGasTestResult(false, '❌ Link not valid');
+        showToast('That URL does not look right. Copy the Web App URL that ends with /exec.', 'warning');
+        return;
+      }
+      if (/\/dev$/.test(url)) {
+        setGasTestResult(false, '❌ Use the /exec link, not /dev');
+        showToast('Use the URL that ends with /exec, not /dev. The /dev link only works for you while logged in.', 'warning');
+        return;
+      }
+      if (!navigator.onLine) {
+        setGasTestResult(false, '❌ You are offline');
+        showToast('You are offline right now. Connect to internet to test.', 'warning');
+        return;
+      }
+      showToast('Testing Google Sheet connection...', 'info');
+      try {
+        const data = await fetchAppsScriptJson(url);
+        setGasTestResult(true, '✅ Connected', 'Now click "Save Settings & Sync" below. The app uses this link only after you save.');
+        showToast(`✅ Connected! Sheet has ${data.transactions?.length || 0} entries. Now click Save Settings & Sync.`, 'success');
+      } catch (err) {
+        setGasTestResult(false, '❌ Connection failed', err.message);
+        showToast(`Connection failed: ${err.message}`, 'warning');
+      }
+    }
+
+    function exportCSV() {
+      if (appState.transactions.length === 0) {
+        showToast('No entries to export', 'warning');
+        return;
+      }
+      const headers = ['Date', 'Type', 'Title', 'Amount_BDT', 'Account', 'MergedGroup'];
+      const rows = appState.transactions.map(t => [
+        t.dateStr,
+        t.type,
+        `"${t.title.replace(/"/g, '""')}"`,
+        t.amount,
+        `"${t.walletName}"`,
+        t.mergeGroupId || ''
+      ]);
+      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      triggerDownload(csv, `ahm-tracker-${getTodayDateStr()}.csv`, 'text/csv');
+    }
+
+    function exportJSON() {
+      const data = JSON.stringify({
+        appVersion: 2,
+        exportedAt: new Date().toISOString(),
+        wallets: appState.wallets,
+        transactions: appState.transactions,
+        deletedFeed: appState.deletedFeed,
+        titleMemory: appState.titleMemory,
+        settings: appState.settings
+      }, null, 2);
+      triggerDownload(data, `ahm-tracker-backup-${getTodayDateStr()}.json`, 'application/json');
+      showToast('JSON backup downloaded', 'success');
+    }
+
+    function importJSON(e) {
+      const input = e.target;
+      const file = input.files[0];
+      if (!file) return;
+      const resetInput = () => { input.value = ''; };
+      const reader = new FileReader();
+      reader.onload = ev => {
+        let parsed;
+        try {
+          parsed = JSON.parse(ev.target.result);
+        } catch {
+          showToast('Invalid JSON backup file', 'warning');
+          resetInput();
+          return;
+        }
+
+        // Basic shape check before touching any current data
+        const validWallets = Array.isArray(parsed.wallets) && parsed.wallets.length > 0 &&
+          parsed.wallets.every(w => w && typeof w === 'object' && w.name != null);
+        const validTx = Array.isArray(parsed.transactions) &&
+          parsed.transactions.every(t => t && typeof t === 'object' && t.title != null && t.dateStr);
+        if (!validWallets || !validTx) {
+          showToast('This file is not a valid AHM Tracker App backup', 'warning');
+          resetInput();
+          return;
+        }
+
+        // Ask before replacing current data
+        const ok = window.confirm('Restore this backup?\n\nThis replaces all current accounts, entries and settings on this device.');
+        if (!ok) {
+          resetInput();
+          return;
+        }
+
+        suppressModifiedMark = true;
+        try {
+          appState.wallets = parsed.wallets.map((w, i) => ({
+            id: String(w.id || ('w_' + i + '_' + Date.now())),
+            name: String(w.name),
+            balance: Number(w.balance) || 0
+          }));
+          appState.transactions = parsed.transactions.map(t => {
+            const type = t.type === 'income' ? 'income' : 'expense';
+            const wallet = appState.wallets.find(w => w.id === t.walletId) ||
+              appState.wallets.find(w => w.name.trim().toLowerCase() === String(t.walletName || '').trim().toLowerCase()) ||
+              appState.wallets[0];
+            return {
+              id: String(t.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+              dateStr: String(t.dateStr),
+              timestamp: (t.timestamp && !isNaN(new Date(t.timestamp))) ? String(t.timestamp) : dateOnlyTimestamp(t.dateStr),
+              timeUnknown: t.timeUnknown === true || !t.timestamp || isNaN(new Date(t.timestamp)) || isDateOnlyTimestamp(t.timestamp, t.dateStr),
+              type,
+              title: String(t.title),
+              amount: Number(t.amount) || 0,
+              walletId: wallet.id,
+              walletName: wallet.name,
+              mergeGroupId: t.mergeGroupId || null,
+              synced: false
+            };
+          });
+          if (Array.isArray(parsed.deletedFeed)) {
+            appState.deletedFeed = parsed.deletedFeed.filter(item => item && item.title != null);
+          }
+          if (Array.isArray(parsed.titleMemory)) {
+            appState.titleMemory = parsed.titleMemory.filter(item => item && item.title);
+          }
+          if (parsed.settings && typeof parsed.settings === 'object') {
+            const keepModified = appState.settings.lastModified;
+            appState.settings = { ...appState.settings, ...parsed.settings, lastModified: keepModified };
+          }
+          // Old backups may hold Supabase settings. Remove them.
+          if (appState.settings.cloudProvider === 'supabase') appState.settings.cloudProvider = 'none';
+          delete appState.settings.sbUrl;
+          delete appState.settings.sbKey;
+          ensureValidDefaultWallets();
+          saveWallets();
+          saveTransactions();
+          saveDeletedFeed();
+          saveTitleMemory();
+          saveSettings();
+        } finally {
+          suppressModifiedMark = false;
+        }
+
+        applyTheme();
+        renderWallets();
+        applyDefaultWalletForCurrentType();
+        renderQuickMemoryChips();
+        renderDailyView();
+        updateTrashBadges();
+        updateSyncStatusUI();
+        closeModal('cloudModal');
+        showToast('Backup restored successfully!', 'success');
+        syncToCloud();
+        resetInput();
+      };
+      reader.readAsText(file);
+    }
+
+    function triggerDownload(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // -------------------- UI HELPERS --------------------
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      if (id === 'cloudModal') renderActivityLog();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function logEvent(msg, type = 'info') {
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      activityLog.unshift({ time, msg: String(msg), type });
+      if (activityLog.length > 30) activityLog.length = 30;
+      renderActivityLog();
+    }
+
+    function renderActivityLog() {
+      const box = document.getElementById('settingsLog');
+      if (!box) return;
+      if (activityLog.length === 0) {
+        box.innerHTML = '<div class="text-slate-400">No messages yet.</div>';
+        return;
+      }
+      const colors = { success: 'text-emerald-500', warning: 'text-amber-500', info: 'text-slate-500 dark:text-slate-300' };
+      box.innerHTML = activityLog.map(item => `
+        <div class="log-entry ${colors[item.type] || colors.info}">
+          <span class="log-time">${escapeHTML(item.time)}</span>
+          <span class="break-words">${escapeHTML(item.msg)}</span>
+        </div>
+      `).join('');
+    }
+
+    function clearActivityLog() {
+      activityLog = [];
+      renderActivityLog();
+    }
+
+    function showToast(msg, type = 'info') {
+      logEvent(msg, type);
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-600 text-white',
+        info: 'bg-slate-800 text-white border border-slate-700'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl text-xs font-bold shadow-xl transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function showUndoToast(msg, onUndo) {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-bold shadow-xl bg-slate-900 text-white border border-slate-700 transition-all duration-300';
+      el.innerHTML = `
+        <span>${escapeHTML(msg)}</span>
+        <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold hover:bg-emerald-400 transition shrink-0">
+          Undo
+        </button>
+      `;
+      el.querySelector('button').addEventListener('click', () => {
+        el.remove();
+        onUndo();
+      });
+      box.appendChild(el);
+      setTimeout(() => {
+        if (el.parentElement) {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 300);
+        }
+      }, 4500);
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function escapeAttr(str) {
+      // Safe inside onclick="fn('...')" even when the title has quotes, backslashes or line breaks
+      return String(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\r/g, '\\r')
+        .replace(/\n/g, '\\n')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+  </script>
+</body>
+</html>
