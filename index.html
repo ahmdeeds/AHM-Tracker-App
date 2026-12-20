@@ -230,6 +230,100 @@
     }
 
     /* Activity log */
+    /* ==================== PREMIUM FAST DESIGN (no blur) ==================== */
+    /* Blur is the main lag source on phones. Solid layered surfaces look sharp and draw fast. */
+    *, *::before, *::after {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    body {
+      background-color: #eef2f8;
+      background-image:
+        radial-gradient(900px 480px at 6% -10%, rgba(16, 185, 129, 0.16), transparent 60%),
+        radial-gradient(800px 460px at 100% 0%, rgba(56, 189, 248, 0.14), transparent 58%),
+        radial-gradient(800px 520px at 50% 112%, rgba(99, 102, 241, 0.12), transparent 60%);
+      background-attachment: scroll;
+    }
+    html.dark body {
+      background-color: #060a13;
+      background-image:
+        radial-gradient(900px 480px at 6% -10%, rgba(16, 185, 129, 0.18), transparent 60%),
+        radial-gradient(800px 460px at 100% 0%, rgba(56, 189, 248, 0.10), transparent 58%),
+        radial-gradient(800px 520px at 50% 112%, rgba(99, 102, 241, 0.14), transparent 60%);
+      background-attachment: scroll;
+    }
+
+    /* Cards and panels: solid, deep, clean borders */
+    html.dark :is(div, section, form, nav, header, button, label)[class*="dark:bg-slate-900"]:not(.glass-modal) {
+      background-color: rgba(15, 23, 42, 0.88) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 26px -20px rgba(0, 0, 0, 0.9);
+    }
+    html.dark :is(div, section, form, nav, header, button, label)[class*="dark:bg-slate-800"]:not(.glass-modal) {
+      background-color: rgba(30, 41, 59, 0.88) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    html:not(.dark) :is(div, section, form, nav, header, button, label)[class*="bg-white"]:not(.glass-modal):not([class*="bg-white/"]) {
+      background-color: rgba(255, 255, 255, 0.92) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 26px -20px rgba(15, 23, 42, 0.28);
+    }
+    html:not(.dark) :is(div, section, form, nav, header, button, label)[class*="bg-slate-100"],
+    html:not(.dark) :is(div, section, form, nav, header, button, label)[class*="bg-slate-50"] {
+      background-color: rgba(248, 250, 252, 0.92) !important;
+    }
+
+    /* Header and mobile bottom bar: near-solid so text stays clear while scrolling */
+    header.sticky, nav.fixed.bottom-0 {
+      box-shadow: 0 10px 26px -20px rgba(0, 0, 0, 0.55);
+    }
+    html.dark header.sticky, html.dark nav.fixed.bottom-0 { background-color: rgba(6, 10, 19, 0.94) !important; }
+    html:not(.dark) header.sticky, html:not(.dark) nav.fixed.bottom-0 { background-color: rgba(255, 255, 255, 0.94) !important; }
+
+    /* Main fund hero card: rich gradient, no blur layers */
+    .glass-hero {
+      background: linear-gradient(135deg, #0b3b33 0%, #0f2a3f 48%, #14254a 100%) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 24px 48px -26px rgba(6, 78, 59, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    }
+    .glass-hero::before, .glass-hero::after { display: none; }
+
+    /* Wallet chips */
+    #walletsRow > button {
+      background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 18px -14px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Dialog overlay and boxes */
+    #duplicateModal, #walletModal, #transferModal, #cloudModal, #editTxModal {
+      background: rgba(2, 6, 23, 0.72) !important;
+    }
+    .glass-modal {
+      background: linear-gradient(165deg, #1e293b 0%, #0f172a 100%) !important;
+      box-shadow: 0 30px 70px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    }
+    html:not(.dark) .glass-modal {
+      background: linear-gradient(165deg, #ffffff 0%, #f1f5f9 100%) !important;
+      box-shadow: 0 30px 70px -30px rgba(15, 23, 42, 0.40), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+    }
+
+    /* Inputs */
+    html.dark input:not([type="hidden"]):not(.bg-transparent):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html.dark select,
+    html.dark textarea { background-color: rgba(15, 23, 42, 0.72) !important; }
+    html:not(.dark) input:not([type="hidden"]):not(.bg-transparent):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html:not(.dark) select,
+    html:not(.dark) textarea { background-color: #ffffff !important; }
+
+    /* Toasts */
+    #toastContainer > div {
+      box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Less motion on phone for a steady scroll */
+    @media (max-width: 767px) {
+      body { transition: none; }
+      * { scroll-behavior: auto !important; }
+    }
+
     .log-entry { display: flex; gap: 0.5rem; align-items: flex-start; }
     .log-time { opacity: 0.55; flex-shrink: 0; font-variant-numeric: tabular-nums; }
   </style>
@@ -684,6 +778,42 @@
       </button>
     </div>
   </nav>
+
+  <!-- ==================== MODAL 0: EDIT ENTRY ==================== -->
+  <div id="editTxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-modal bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold">Edit Entry</h3>
+        <button type="button" onclick="closeModal('editTxModal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <form onsubmit="saveTransactionEdit(event)" class="space-y-3">
+        <input type="hidden" id="editTxId" />
+        <input type="hidden" id="editTxType" value="expense" />
+        <div class="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
+          <button type="button" id="editTxTypeExpenseBtn" onclick="setEditTxType('expense')" class="py-2 rounded-lg text-xs font-extrabold transition">- Spending</button>
+          <button type="button" id="editTxTypeIncomeBtn" onclick="setEditTxType('income')" class="py-2 rounded-lg text-xs font-extrabold transition">+ Earning</button>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">What for?</label>
+          <input type="text" id="editTxTitle" autocomplete="off" required placeholder="Title"
+            class="w-full px-3.5 py-2.5 min-h-[46px] font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Amount (BDT)</label>
+          <input type="number" id="editTxAmount" inputmode="decimal" step="any" min="0.01" required placeholder="Amount"
+            class="w-full px-3.5 py-2.5 min-h-[46px] font-extrabold tabular-nums bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Account</label>
+          <select id="editTxWalletSelect" class="w-full px-3 py-2.5 min-h-[46px] font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"></select>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('editTxModal')" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition min-h-[44px]">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition min-h-[44px]">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- ==================== MODAL 1: SMART DUPLICATE & MERGE PROMPT ==================== -->
   <div id="duplicateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
@@ -1776,8 +1906,67 @@
     }
 
     function toggleGroupExpand(groupId) {
-      appState.expandedGroups[groupId] = !appState.expandedGroups[groupId];
+      // Groups are expanded by default; store the opposite state on toggle.
+      appState.expandedGroups[groupId] = (appState.expandedGroups[groupId] === false);
       renderDailyView();
+    }
+
+    // -------------------- 3b. EDIT AN EXISTING ENTRY --------------------
+    function setEditTxType(type) {
+      document.getElementById('editTxType').value = type;
+      const expBtn = document.getElementById('editTxTypeExpenseBtn');
+      const incBtn = document.getElementById('editTxTypeIncomeBtn');
+      const onExp = 'py-2 rounded-lg text-xs font-extrabold transition bg-rose-600 text-white shadow';
+      const onInc = 'py-2 rounded-lg text-xs font-extrabold transition bg-emerald-600 text-white shadow';
+      const off = 'py-2 rounded-lg text-xs font-extrabold transition text-slate-600 dark:text-slate-300';
+      expBtn.className = type === 'expense' ? onExp : off;
+      incBtn.className = type === 'income' ? onInc : off;
+    }
+
+    function openEditTransaction(txId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      document.getElementById('editTxId').value = tx.id;
+      document.getElementById('editTxTitle').value = tx.title;
+      document.getElementById('editTxAmount').value = tx.amount;
+      const byName = appState.wallets.find(w => w.name.trim().toLowerCase() === String(tx.walletName || '').trim().toLowerCase());
+      const walletId = appState.wallets.some(w => w.id === tx.walletId) ? tx.walletId : (byName || appState.wallets[0]).id;
+      const sel = document.getElementById('editTxWalletSelect');
+      sel.innerHTML = appState.wallets.map(w => `<option value="${w.id}">${escapeHTML(w.name)}</option>`).join('');
+      sel.value = walletId;
+      setEditTxType(tx.type === 'income' ? 'income' : 'expense');
+      openModal('editTxModal');
+    }
+
+    function saveTransactionEdit(e) {
+      e.preventDefault();
+      const id = document.getElementById('editTxId').value;
+      const tx = appState.transactions.find(t => t.id === id);
+      if (!tx) { closeModal('editTxModal'); return; }
+
+      const newTitle = document.getElementById('editTxTitle').value.trim();
+      const newAmount = parseFloat(document.getElementById('editTxAmount').value);
+      const newType = document.getElementById('editTxType').value === 'income' ? 'income' : 'expense';
+      const newWallet = appState.wallets.find(w => w.id === document.getElementById('editTxWalletSelect').value) || appState.wallets[0];
+      if (!newTitle || !newAmount || newAmount <= 0 || !newWallet) return;
+
+      // Take back the old effect on the old account, then apply the new one.
+      // This also works when the account or the type is changed.
+      adjustWalletBalance(tx.walletId, tx.type === 'income' ? 'expense' : 'income', tx.amount, tx.walletName);
+      adjustWalletBalance(newWallet.id, newType, newAmount, newWallet.name);
+
+      tx.title = newTitle;
+      tx.amount = newAmount;
+      tx.type = newType;
+      tx.walletId = newWallet.id;
+      tx.walletName = newWallet.name;
+      tx.synced = false;
+
+      saveTransactions();
+      closeModal('editTxModal');
+      renderDailyView();
+      showToast(`Entry updated: "${newTitle}" (${formatBDT(newAmount)})`, 'success');
+      syncToCloud();
     }
 
     // -------------------- 4. INSTANT NO-CONFIRM DELETE + 7-DAY DELETED FEED BIN --------------------
@@ -2195,15 +2384,15 @@
       container.innerHTML = items.map(item => {
         if (item.isMerged) {
           const isInc = item.type === 'income';
-          const expanded = !!appState.expandedGroups[item.groupId];
+          const expanded = appState.expandedGroups[item.groupId] !== false;
           const sign = isInc ? '+' : '-';
           const boxStyle = isInc
             ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-950 dark:text-emerald-100'
             : 'bg-rose-500/10 border-rose-500/35 text-rose-950 dark:text-rose-100';
           const amountColor = isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
 
-          // Exact requested format: "Total Rickshaw Vara 5 times : -130 /-"
-          const mergedHeadline = `Total ${escapeHTML(item.title)} ${item.items.length} times : ${sign}${formatBDT(item.totalAmount)}`;
+          // Show only the category name next to the MERGED badge.
+          const mergedHeadline = `${escapeHTML(item.title)}`;
 
           return `
             <div class="rounded-2xl border p-3.5 sm:p-4 transition ${boxStyle}">
@@ -2242,6 +2431,7 @@
                         <span>#${i + 1}${time ? ` • ${time}` : ''} • <span class="font-semibold">${escapeHTML(sub.walletName)}</span></span>
                         <div class="flex items-center gap-2">
                           <span class="font-bold tabular-nums ${amountColor}">${sign}${formatBDT(sub.amount)}</span>
+                          <button onclick="openEditTransaction('${sub.id}')" title="Edit entry" class="text-[11px] text-slate-400 hover:text-emerald-500">✎</button>
                           <button onclick="deleteSingleTransaction('${sub.id}')" class="text-[10px] text-slate-400 hover:text-rose-500">✕</button>
                         </div>
                       </div>
@@ -2285,6 +2475,12 @@
               }">
                 ${isInc ? '+' : '-'}${formatBDT(tx.amount)}
               </span>
+              <button onclick="openEditTransaction('${tx.id}')" title="Edit entry"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
               <button onclick="deleteSingleTransaction('${tx.id}')" title="Delete entry"
                 class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2572,6 +2768,9 @@
       if (lastStatus === 503) {
         throw new Error('Google returned HTTP 503. Open Apps Script > Deploy > Manage deployments, set "Who has access" to "Anyone", deploy a new version (URL ends with /exec), then test again. If it is already set, Google may be busy: wait 1 minute.');
       }
+      if (lastStatus === 401 || lastStatus === 403) {
+        throw new Error('Google returned HTTP ' + lastStatus + ' (no permission). Open Apps Script > Deploy > Manage deployments > edit the deployment. Set "Execute as" to "Me" and "Who has access" to "Anyone". Pick Version: New version, then click Deploy. Copy the Web app URL that ends with /exec and paste it in Settings. Sign in with the Google account that owns the sheet.');
+      }
       throw new Error(`HTTP ${lastStatus}`);
     }
 
@@ -2789,6 +2988,35 @@
       return result;
     }
 
+    // End-of-day balance for every account, for each date that has entries.
+    // Start from today's balance and remove the entries of later dates.
+    function computeDailyBalances() {
+      const accounts = appState.wallets.map(w => w.name);
+      const deltas = {}; // date -> { walletId: signed amount }
+      (appState.transactions || []).forEach(t => {
+        if (!t || !t.dateStr) return;
+        const wallet = appState.wallets.find(w => w.id === t.walletId) ||
+          appState.wallets.find(w => w.name.trim().toLowerCase() === String(t.walletName || '').trim().toLowerCase());
+        if (!wallet) return;
+        if (!deltas[t.dateStr]) deltas[t.dateStr] = {};
+        const signed = t.type === 'income' ? (Number(t.amount) || 0) : -(Number(t.amount) || 0);
+        deltas[t.dateStr][wallet.id] = (deltas[t.dateStr][wallet.id] || 0) + signed;
+      });
+      const dates = Object.keys(deltas).sort();
+      const running = {};
+      appState.wallets.forEach(w => {
+        const all = dates.reduce((s, d) => s + (deltas[d][w.id] || 0), 0);
+        running[w.id] = Math.round((Number(w.balance) - all) * 100) / 100;
+      });
+      const rows = dates.map(d => {
+        appState.wallets.forEach(w => {
+          running[w.id] = Math.round((running[w.id] + (deltas[d][w.id] || 0)) * 100) / 100;
+        });
+        return [d].concat(appState.wallets.map(w => running[w.id]));
+      });
+      return { accounts, rows };
+    }
+
     async function syncToCloud(manual = false) {
       const provider = appState.settings.cloudProvider;
       if (provider === 'none' || !navigator.onLine || appState.isSyncing) return;
@@ -2825,6 +3053,7 @@
         const snapshot = {
           wallets: appState.wallets,
           transactions: appState.transactions,
+          dailyBalances: computeDailyBalances(),
           updatedAt: new Date().toISOString()
         };
 
@@ -2836,6 +3065,7 @@
             body: JSON.stringify(snapshot)
           });
           if (res.status === 503) throw new Error('Google returned HTTP 503. Check the deployment access ("Anyone") and try again.');
+          if (res.status === 401 || res.status === 403) throw new Error('Google returned HTTP ' + res.status + ' (no permission). Open Apps Script > Deploy > Manage deployments > edit the deployment. Set "Execute as" to "Me" and "Who has access" to "Anyone". Pick Version: New version, then click Deploy. Copy the Web app URL that ends with /exec and paste it in Settings.');
           if (!res.ok) throw new Error(`Sheet HTTP ${res.status}`);
         }
 
@@ -2920,6 +3150,17 @@
     txList.forEach(t => {
       tSheet.appendRow([toDateTime(t), t.type, t.title, Number(t.amount) || 0, t.walletName, t.mergeGroupId || '', t.id]);
     });
+
+    // 3. Update Daily Balances tab: end-of-day balance of each account, one row per day
+    const daily = data.dailyBalances || { accounts: [], rows: [] };
+    let bSheet = ss.getSheetByName('Daily Balances') || ss.insertSheet('Daily Balances');
+    bSheet.clearContents();
+    bSheet.appendRow(['Date'].concat(daily.accounts || []));
+    const dailyRows = daily.rows || [];
+    if (dailyRows.length > 0) {
+      bSheet.getRange(1, 1, dailyRows.length + 1, 1).setNumberFormat('@');
+    }
+    dailyRows.forEach(r => bSheet.appendRow(r));
 
     return ContentService
       .createTextOutput(JSON.stringify({ status: 'ok' }))
