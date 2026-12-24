@@ -942,6 +942,22 @@
         </div>
       </div>
 
+      <!-- Merged Entries Display Setting -->
+      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
+        <div class="font-extrabold text-sm">Merged Entry Cards</div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Choose how merged cards look when the app opens. You can still tap Hide or Details on any card.</p>
+        <div class="flex gap-2">
+          <button type="button" id="mergedOpenDefaultBtn" onclick="setMergedDefaultOpen(true)"
+            class="flex-1 py-2 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 min-h-[40px]">
+            Large (open)
+          </button>
+          <button type="button" id="mergedSmallDefaultBtn" onclick="setMergedDefaultOpen(false)"
+            class="flex-1 py-2 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 min-h-[40px]">
+            Small (closed)
+          </button>
+        </div>
+      </div>
+
       <!-- Chrome Android / iOS Install Guide -->
       <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-slate-700 dark:text-slate-200 space-y-1">
         <p class="font-bold text-emerald-500">Install as a Phone App (Chrome / Safari)</p>
@@ -1062,7 +1078,8 @@
         defaultIncomeWalletId: 'w_bank',
         cloudProvider: 'none',
         gasUrl: '',
-        lastModified: 0
+        lastModified: 0,
+        mergedOpenByDefault: true
       },
       selectedDate: '',        // YYYY-MM-DD
       previewSplit: false,     // Allows previewing post-11:59 PM split on Today
@@ -1120,6 +1137,7 @@
 
       renderWallets();
       applyDefaultWalletForCurrentType();
+      setMergedDefaultOpenButtons();
       renderQuickMemoryChips();
       updateEntryTitlePlaceholder();
       renderDailyView();
@@ -1220,6 +1238,9 @@
           }
         });
         if (timeFlagChanged) saveTransactions();
+
+        // Give each account a start date and an opening balance, so daily balances are correct.
+        if (ensureWalletOpeningHistory()) saveWallets();
 
         // Ensure default Expense wallet resolves to Cash and default Earning wallet resolves to Bank if available
         ensureValidDefaultWallets();
@@ -1508,15 +1529,22 @@
       if (id) {
         const idx = appState.wallets.findIndex(w => w.id === id);
         if (idx !== -1) {
+          const oldBalance = Number(appState.wallets[idx].balance) || 0;
           appState.wallets[idx].name = name;
           appState.wallets[idx].balance = balance;
+          // A manual balance change is a correction of the starting balance. Past days stay correct.
+          if (typeof appState.wallets[idx].openingBalance === 'number') {
+            appState.wallets[idx].openingBalance = roundMoney(appState.wallets[idx].openingBalance + (balance - oldBalance));
+          }
         }
         showToast(`${name} updated to ${formatBDT(balance)}`, 'success');
       } else {
         appState.wallets.push({
           id: 'w_' + Date.now(),
           name,
-          balance
+          balance,
+          openingBalance: balance,
+          openingDate: getTodayDateStr()
         });
         showToast(`${name} account added!`, 'success');
       }
@@ -1578,12 +1606,36 @@
       const toW = appState.wallets.find(w => w.id === toId);
       if (!fromW || !toW) return;
 
-      fromW.balance = Number(fromW.balance) - amt;
-      toW.balance = Number(toW.balance) + amt;
+      fromW.balance = roundMoney(Number(fromW.balance) - amt);
+      toW.balance = roundMoney(Number(toW.balance) + amt);
+
+      // Save the transfer as two linked entries. Then it shows in the feed, in day totals and in the sheet.
+      const transferId = 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const dateStr = appState.selectedDate || getTodayDateStr();
+      const timestamp = new Date().toISOString();
+      const base = { amount: amt, dateStr, timestamp, mergeGroupId: null, synced: false, transferId };
+      appState.transactions.unshift({
+        ...base,
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'expense',
+        title: `Transfer to ${toW.name}`,
+        walletId: fromW.id,
+        walletName: fromW.name
+      });
+      appState.transactions.unshift({
+        ...base,
+        id: 'tx_' + (Date.now() + 1) + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'income',
+        title: `Transfer from ${fromW.name}`,
+        walletId: toW.id,
+        walletName: toW.name
+      });
 
       saveWallets();
+      saveTransactions();
       renderWallets();
       closeModal('transferModal');
+      renderDailyView();
       showToast(`Transferred ${formatBDT(amt)} from ${fromW.name} to ${toW.name}`, 'success');
       syncToCloud();
     }
@@ -1905,10 +1957,35 @@
       showToast('Unmerged back into individual entries', 'info');
     }
 
+    // Merged cards follow the setting in Settings. A tap on Hide/Details changes only that card.
+    function isGroupExpanded(groupId) {
+      const def = appState.settings.mergedOpenByDefault !== false;
+      const saved = appState.expandedGroups[groupId];
+      return typeof saved === 'boolean' ? saved : def;
+    }
+
     function toggleGroupExpand(groupId) {
-      // Groups are expanded by default; store the opposite state on toggle.
-      appState.expandedGroups[groupId] = (appState.expandedGroups[groupId] === false);
+      appState.expandedGroups[groupId] = !isGroupExpanded(groupId);
       renderDailyView();
+    }
+
+    function setMergedDefaultOpenButtons() {
+      const open = appState.settings.mergedOpenByDefault !== false;
+      const on = 'flex-1 py-2 rounded-lg text-xs font-extrabold bg-emerald-600 text-white min-h-[40px]';
+      const off = 'flex-1 py-2 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 min-h-[40px]';
+      const openBtn = document.getElementById('mergedOpenDefaultBtn');
+      const smallBtn = document.getElementById('mergedSmallDefaultBtn');
+      if (openBtn) openBtn.className = open ? on : off;
+      if (smallBtn) smallBtn.className = open ? off : on;
+    }
+
+    function setMergedDefaultOpen(open) {
+      appState.settings.mergedOpenByDefault = !!open;
+      appState.expandedGroups = {};
+      saveSettings();
+      setMergedDefaultOpenButtons();
+      renderDailyView();
+      showToast(open ? 'Merged cards will open large by default' : 'Merged cards will stay small by default', 'info');
     }
 
     // -------------------- 3b. EDIT AN EXISTING ENTRY --------------------
@@ -2384,7 +2461,7 @@
       container.innerHTML = items.map(item => {
         if (item.isMerged) {
           const isInc = item.type === 'income';
-          const expanded = appState.expandedGroups[item.groupId] !== false;
+          const expanded = isGroupExpanded(item.groupId);
           const sign = isInc ? '+' : '-';
           const boxStyle = isInc
             ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-950 dark:text-emerald-100'
@@ -2913,6 +2990,7 @@
               return t;
             });
         }
+        ensureWalletOpeningHistory();
         const cloudMs = snapshot.updatedAt ? (new Date(snapshot.updatedAt).getTime() || 0) : 0;
         appState.settings.lastModified = cloudMs || Date.now();
         saveWallets();
@@ -2973,6 +3051,7 @@
           result.added++;
         });
 
+        ensureWalletOpeningHistory();
         saveWallets();
         saveTransactions();
       } finally {
@@ -2988,33 +3067,94 @@
       return result;
     }
 
-    // End-of-day balance for every account, for each date that has entries.
-    // Start from today's balance and remove the entries of later dates.
+    function roundMoney(n) {
+      return Math.round((Number(n) || 0) * 100) / 100;
+    }
+
+    function txSignedAmount(t) {
+      return t.type === 'income' ? (Number(t.amount) || 0) : -(Number(t.amount) || 0);
+    }
+
+    function walletForTransaction(t) {
+      return appState.wallets.find(w => w.id === t.walletId) ||
+        appState.wallets.find(w => w.name.trim().toLowerCase() === String(t.walletName || '').trim().toLowerCase());
+    }
+
+    function addOneDay(dateStr) {
+      const p = String(dateStr).split('-').map(Number);
+      const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + 1));
+      return d.toISOString().slice(0, 10);
+    }
+
+    // Old accounts have no start date or opening balance yet.
+    // Use the first entry date of that account and count back from today's balance.
+    function ensureWalletOpeningHistory() {
+      let changed = false;
+      const today = getTodayDateStr();
+      (appState.wallets || []).forEach(w => {
+        const hasBalance = typeof w.openingBalance === 'number' && isFinite(w.openingBalance);
+        const hasDate = typeof w.openingDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.openingDate);
+        if (hasBalance && hasDate) return;
+        const mine = (appState.transactions || []).filter(t => t && t.dateStr && walletForTransaction(t) === w);
+        const dates = mine.map(t => t.dateStr).sort();
+        const since = hasDate ? w.openingDate : (dates[0] || today);
+        if (!hasDate) w.openingDate = since;
+        if (!hasBalance) {
+          const sum = mine.filter(t => t.dateStr >= since).reduce((s, t) => s + txSignedAmount(t), 0);
+          w.openingBalance = roundMoney((Number(w.balance) || 0) - sum);
+        }
+        changed = true;
+      });
+      return changed;
+    }
+
+    // End-of-day balance of each account, from the day it starts until today.
+    // The balance is counted forward from the opening balance.
+    // An account that starts today has an empty cell on every earlier date.
     function computeDailyBalances() {
-      const accounts = appState.wallets.map(w => w.name);
-      const deltas = {}; // date -> { walletId: signed amount }
+      const wallets = appState.wallets;
+      const today = getTodayDateStr();
+      const deltas = {};   // walletId -> { date -> signed amount }
+      const before = {};   // walletId -> entries dated before the account start date
+      const dateSet = {};
+      wallets.forEach(w => { deltas[w.id] = {}; before[w.id] = 0; });
       (appState.transactions || []).forEach(t => {
         if (!t || !t.dateStr) return;
-        const wallet = appState.wallets.find(w => w.id === t.walletId) ||
-          appState.wallets.find(w => w.name.trim().toLowerCase() === String(t.walletName || '').trim().toLowerCase());
-        if (!wallet) return;
-        if (!deltas[t.dateStr]) deltas[t.dateStr] = {};
-        const signed = t.type === 'income' ? (Number(t.amount) || 0) : -(Number(t.amount) || 0);
-        deltas[t.dateStr][wallet.id] = (deltas[t.dateStr][wallet.id] || 0) + signed;
+        const w = walletForTransaction(t);
+        if (!w) return;
+        const since = w.openingDate || today;
+        const amt = txSignedAmount(t);
+        if (t.dateStr < since) { before[w.id] += amt; return; }
+        dateSet[t.dateStr] = true;
+        deltas[w.id][t.dateStr] = (deltas[w.id][t.dateStr] || 0) + amt;
       });
-      const dates = Object.keys(deltas).sort();
-      const running = {};
-      appState.wallets.forEach(w => {
-        const all = dates.reduce((s, d) => s + (deltas[d][w.id] || 0), 0);
-        running[w.id] = Math.round((Number(w.balance) - all) * 100) / 100;
-      });
-      const rows = dates.map(d => {
-        appState.wallets.forEach(w => {
-          running[w.id] = Math.round((running[w.id] + (deltas[d][w.id] || 0)) * 100) / 100;
+      dateSet[today] = true;
+      wallets.forEach(w => { if (w.openingDate) dateSet[w.openingDate] = true; });
+      const allDates = Object.keys(dateSet).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today).sort();
+      const rows = [];
+      if (allDates.length === 0) return { accounts: wallets.map(w => w.name), rows };
+
+      const balance = {};  // walletId -> current balance, or null before the account starts
+      wallets.forEach(w => { balance[w.id] = null; });
+      let d = allDates[0];
+      while (d <= today) {
+        const row = [d];
+        wallets.forEach(w => {
+          const since = w.openingDate || allDates[0];
+          if (d < since) {
+            row.push('');
+            return;
+          }
+          if (balance[w.id] === null) {
+            balance[w.id] = roundMoney((Number(w.openingBalance) || 0) + before[w.id]);
+          }
+          balance[w.id] = roundMoney(balance[w.id] + (deltas[w.id][d] || 0));
+          row.push(balance[w.id]);
         });
-        return [d].concat(appState.wallets.map(w => running[w.id]));
-      });
-      return { accounts, rows };
+        rows.push(row);
+        d = addOneDay(d);
+      }
+      return { accounts: wallets.map(w => w.name), rows };
     }
 
     async function syncToCloud(manual = false) {
@@ -3118,53 +3258,127 @@
     const data = JSON.parse(e.postData.contents);
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const tz = ss.getSpreadsheetTimeZone();
-
-    // Date + 24-hour time for each entry (the date comes from the entry date, the time from when it was saved)
-    function toDateTime(t) {
-      const dateStr = String(t.dateStr || '').slice(0, 10);
-      if (t.timeUnknown) return dateStr;
-      const d = t.timestamp ? new Date(t.timestamp) : null;
-      if (d && !isNaN(d.getTime())) {
-        return dateStr + ' ' + Utilities.formatDate(d, tz, 'HH:mm:ss');
+    const updatedAt = data.updatedAt || new Date().toISOString();
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      // Date + 24-hour time for each entry (the date comes from the entry date, the time from when it was saved)
+      function toDateTime(t) {
+        const dateStr = String(t.dateStr || '').slice(0, 10);
+        if (t.timeUnknown) return dateStr;
+        const d = t.timestamp ? new Date(t.timestamp) : null;
+        if (d && !isNaN(d.getTime())) {
+          return dateStr + ' ' + Utilities.formatDate(d, tz, 'HH:mm:ss');
+        }
+        return dateStr;
       }
-      return dateStr;
+
+      // Same key the app uses to find an entry that is already in the sheet
+      function txKey(dateStr, type, title, amount, account) {
+        const ty = String(type || '').trim().toLowerCase().indexOf('inc') === 0 ? 'income' : 'expense';
+        return [
+          String(dateStr || '').slice(0, 10),
+          ty,
+          String(title || '').trim().toLowerCase(),
+          Math.round((Number(amount) || 0) * 100) / 100,
+          String(account || '').trim().toLowerCase()
+        ].join('|');
+      }
+
+      function sheetDate(v) {
+        if (v instanceof Date && !isNaN(v)) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+        const s = String(v || '').trim();
+        const m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+        if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+        const m2 = s.match(/^(\\d{1,2})[\\/\\-.](\\d{1,2})[\\/\\-.](\\d{2,4})/);
+        if (m2) {
+          const a = Number(m2[1]), b = Number(m2[2]);
+          const day = a > 12 ? a : b;
+          const month = a > 12 ? b : a;
+          let year = m2[3];
+          if (year.length === 2) year = String((Number(year) < 70 ? 2000 : 1900) + Number(year));
+          return year + '-' + ('0' + month).slice(-2) + '-' + ('0' + day).slice(-2);
+        }
+        return s.slice(0, 10);
+      }
+
+      // 1. Wallets tab: one row per account. Old rows are kept. New accounts are added at the bottom.
+      //    For an account that is already there, only the current balance cell is refreshed.
+      let wSheet = ss.getSheetByName('Wallets') || ss.insertSheet('Wallets');
+      if (wSheet.getLastRow() === 0) wSheet.appendRow(['Account Name', 'Balance (BDT)', 'Updated At']);
+      const wLast = wSheet.getLastRow();
+      const wRowByName = {};
+      if (wLast > 1) {
+        wSheet.getRange(2, 1, wLast - 1, 1).getValues().forEach((r, i) => {
+          const n = String(r[0] || '').trim().toLowerCase();
+          if (n && !wRowByName[n]) wRowByName[n] = i + 2;
+        });
+      }
+      (data.wallets || []).forEach(w => {
+        const name = String(w.name || '').trim();
+        if (!name) return;
+        const bal = Math.round((Number(w.balance) || 0) * 100) / 100;
+        const key = name.toLowerCase();
+        if (wRowByName[key]) {
+          wSheet.getRange(wRowByName[key], 2, 1, 2).setValues([[bal, updatedAt]]);
+        } else {
+          wSheet.appendRow([name, bal, updatedAt]);
+          wRowByName[key] = wSheet.getLastRow();
+        }
+      });
+
+      // 2. Transactions tab: READ ONLY for old rows. Old rows are never changed or deleted.
+      //    Only entries that are not in the sheet yet are added at the bottom.
+      let tSheet = ss.getSheetByName('Transactions') || ss.insertSheet('Transactions');
+      if (tSheet.getLastRow() === 0) {
+        tSheet.appendRow(['Date & Time', 'Type', 'Title', 'Amount (BDT)', 'Account', 'Merged Group', 'ID']);
+        tSheet.getRange(1, 1).setNumberFormat('@');
+      }
+      const knownIds = {};
+      const knownKeys = {};
+      const tLast = tSheet.getLastRow();
+      if (tLast > 1) {
+        tSheet.getRange(2, 1, tLast - 1, 7).getValues().forEach(r => {
+          const id = String(r[6] || '').trim();
+          if (id) knownIds[id] = true;
+          if (r[2]) knownKeys[txKey(sheetDate(r[0]), r[1], r[2], r[3], r[4])] = true;
+        });
+      }
+      const newRows = [];
+      (data.transactions || []).forEach(t => {
+        if (!t || !String(t.title || '').trim() || !t.dateStr) return;
+        const id = String(t.id || '').trim();
+        const key = txKey(t.dateStr, t.type, t.title, t.amount, t.walletName);
+        if ((id && knownIds[id]) || knownKeys[key]) return;
+        if (id) knownIds[id] = true;
+        knownKeys[key] = true;
+        newRows.push([toDateTime(t), t.type === 'income' ? 'income' : 'expense', String(t.title).trim(), Number(t.amount) || 0, String(t.walletName || ''), t.mergeGroupId || '', id]);
+      });
+      if (newRows.length > 0) {
+        const startRow = tSheet.getLastRow() + 1;
+        tSheet.getRange(startRow, 1, newRows.length, 7).setValues(newRows);
+        tSheet.getRange(startRow, 1, newRows.length, 1).setNumberFormat('@');
+      }
+
+      // 3. Daily Balances tab: end-of-day balance of each account, one row per day.
+      //    This tab is a summary made by the app, so it is rebuilt from the app numbers.
+      //    An account has a value only from the day it was added. Earlier days stay empty.
+      const daily = data.dailyBalances || { accounts: [], rows: [] };
+      let bSheet = ss.getSheetByName('Daily Balances') || ss.insertSheet('Daily Balances');
+      bSheet.clearContents();
+      bSheet.appendRow(['Date'].concat(daily.accounts || []));
+      const dailyRows = daily.rows || [];
+      if (dailyRows.length > 0) {
+        bSheet.getRange(2, 1, dailyRows.length, 1 + (daily.accounts || []).length).setValues(dailyRows);
+        bSheet.getRange(2, 1, dailyRows.length, 1).setNumberFormat('@');
+      }
+
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: 'ok', added: newRows.length }))
+        .setMimeType(ContentService.MimeType.JSON);
+    } finally {
+      lock.releaseLock();
     }
-
-    // 1. Update Main Fund / Wallets tab
-    let wSheet = ss.getSheetByName('Wallets') || ss.insertSheet('Wallets');
-    wSheet.clearContents();
-    wSheet.appendRow(['Account Name', 'Balance (BDT)', 'Updated At']);
-    (data.wallets || []).forEach(w => {
-      wSheet.appendRow([w.name, Number(w.balance) || 0, data.updatedAt || new Date().toISOString()]);
-    });
-
-    // 2. Update Transactions tab
-    let tSheet = ss.getSheetByName('Transactions') || ss.insertSheet('Transactions');
-    tSheet.clearContents();
-    tSheet.appendRow(['Date & Time', 'Type', 'Title', 'Amount (BDT)', 'Account', 'Merged Group', 'ID']);
-    const txList = data.transactions || [];
-    // Keep column A as plain text, so the sheet never hides the time (some date formats show the date only)
-    if (txList.length > 0) {
-      tSheet.getRange(1, 1, txList.length + 1, 1).setNumberFormat('@');
-    }
-    txList.forEach(t => {
-      tSheet.appendRow([toDateTime(t), t.type, t.title, Number(t.amount) || 0, t.walletName, t.mergeGroupId || '', t.id]);
-    });
-
-    // 3. Update Daily Balances tab: end-of-day balance of each account, one row per day
-    const daily = data.dailyBalances || { accounts: [], rows: [] };
-    let bSheet = ss.getSheetByName('Daily Balances') || ss.insertSheet('Daily Balances');
-    bSheet.clearContents();
-    bSheet.appendRow(['Date'].concat(daily.accounts || []));
-    const dailyRows = daily.rows || [];
-    if (dailyRows.length > 0) {
-      bSheet.getRange(1, 1, dailyRows.length + 1, 1).setNumberFormat('@');
-    }
-    dailyRows.forEach(r => bSheet.appendRow(r));
-
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'ok' }))
-      .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService
       .createTextOutput(JSON.stringify({ status: 'error', message: err.message }))
@@ -3227,10 +3441,18 @@ function doGet() {
 
   if (wSheet && wSheet.getLastRow() > 1) {
     const rows = wSheet.getRange(2, 1, wSheet.getLastRow() - 1, 3).getValues();
+    // One row per account. If an account appears more than once, the lowest row is the newest.
+    const byName = {};
+    const order = [];
     rows.forEach((r, idx) => {
-      if (r[0]) wallets.push({ id: 'w_sheet_' + idx, name: String(r[0]).trim(), balance: toAmount(r[1]) });
-      if (idx === 0 && r[2]) updatedAt = (r[2] instanceof Date) ? r[2].toISOString() : String(r[2]);
+      const name = String(r[0] || '').trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      if (!(key in byName)) order.push(key);
+      byName[key] = { id: 'w_sheet_' + idx, name: name, balance: toAmount(r[1]) };
+      if (r[2]) updatedAt = (r[2] instanceof Date) ? r[2].toISOString() : String(r[2]);
     });
+    order.forEach(k => wallets.push(byName[k]));
   }
 
   if (tSheet && tSheet.getLastRow() > 1) {
