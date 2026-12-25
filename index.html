@@ -1079,7 +1079,9 @@
         cloudProvider: 'none',
         gasUrl: '',
         lastModified: 0,
-        mergedOpenByDefault: true
+        mergedOpenByDefault: true,
+        retiredWalletNames: [],
+        retiredTxIds: []
       },
       selectedDate: '',        // YYYY-MM-DD
       previewSplit: false,     // Allows previewing post-11:59 PM split on Today
@@ -1131,6 +1133,7 @@
       loadState();
       stateLoaded = true;
       purgeExpiredDeletedFeed();
+      mergeSplitTransfers();
       applyTheme();
       appState.selectedDate = getTodayDateStr();
       document.getElementById('selectedDateInput').value = appState.selectedDate;
@@ -1529,6 +1532,7 @@
       if (id) {
         const idx = appState.wallets.findIndex(w => w.id === id);
         if (idx !== -1) {
+          const oldName = appState.wallets[idx].name;
           const oldBalance = Number(appState.wallets[idx].balance) || 0;
           appState.wallets[idx].name = name;
           appState.wallets[idx].balance = balance;
@@ -1536,9 +1540,33 @@
           if (typeof appState.wallets[idx].openingBalance === 'number') {
             appState.wallets[idx].openingBalance = roundMoney(appState.wallets[idx].openingBalance + (balance - oldBalance));
           }
+          if (balance !== oldBalance) {
+            // Record a manual balance change as ONE "Edited" entry in the feed and in the sheet.
+            // The entry is a record only. It changes no balance.
+            appState.transactions.unshift({
+              id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              dateStr: getTodayDateStr(),
+              timestamp: new Date().toISOString(),
+              type: 'edit',
+              title: editBalanceTitle(oldBalance, balance),
+              amount: roundMoney(balance - oldBalance),
+              editFrom: roundMoney(oldBalance),
+              editTo: roundMoney(balance),
+              walletId: appState.wallets[idx].id,
+              walletName: name,
+              mergeGroupId: null,
+              synced: false
+            });
+            saveTransactions();
+            showToast(`Edited: ${oldName} balance changed from ${formatBDT(oldBalance)} to ${formatBDT(balance)}`, 'edited');
+          } else {
+            showToast(`${name} updated to ${formatBDT(balance)}`, 'success');
+          }
         }
-        showToast(`${name} updated to ${formatBDT(balance)}`, 'success');
       } else {
+        if (Array.isArray(appState.settings.retiredWalletNames)) {
+          appState.settings.retiredWalletNames = appState.settings.retiredWalletNames.filter(n => n !== name.toLowerCase());
+        }
         appState.wallets.push({
           id: 'w_' + Date.now(),
           name,
@@ -1551,6 +1579,7 @@
 
       saveWallets();
       renderWallets();
+      renderDailyView();
       closeModal('walletModal');
       syncToCloud();
     }
@@ -1559,7 +1588,15 @@
       const id = document.getElementById('editWalletId').value;
       const w = appState.wallets.find(item => item.id === id);
       if (!w || appState.wallets.length <= 1) return;
+      if (!window.confirm(`Remove the "${w.name}" account?\n\nIts entries stay. The account is taken out of the Balance and Daily Balances tabs.`)) return;
       appState.wallets = appState.wallets.filter(item => item.id !== id);
+      // Remember the removed name so the old sheet row cannot bring the account back.
+      // Old entries of this account stay, and the Transactions tab is not changed.
+      const goneName = w.name.trim().toLowerCase();
+      if (goneName) {
+        if (!Array.isArray(appState.settings.retiredWalletNames)) appState.settings.retiredWalletNames = [];
+        if (!appState.settings.retiredWalletNames.includes(goneName)) appState.settings.retiredWalletNames.push(goneName);
+      }
 
       // Point the default wallets somewhere valid if the removed account was a default
       if (appState.settings.defaultExpenseWalletId === id) {
@@ -1609,26 +1646,24 @@
       fromW.balance = roundMoney(Number(fromW.balance) - amt);
       toW.balance = roundMoney(Number(toW.balance) + amt);
 
-      // Save the transfer as two linked entries. Then it shows in the feed, in day totals and in the sheet.
-      const transferId = 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      // Save the transfer as ONE entry: "From ⇄ To". It shows in the feed and in the sheet.
       const dateStr = appState.selectedDate || getTodayDateStr();
       const timestamp = new Date().toISOString();
-      const base = { amount: amt, dateStr, timestamp, mergeGroupId: null, synced: false, transferId };
       appState.transactions.unshift({
-        ...base,
         id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        type: 'expense',
-        title: `Transfer to ${toW.name}`,
+        type: 'transfer',
+        title: transferTitle(fromW.name, toW.name),
+        amount: amt,
+        dateStr,
+        timestamp,
         walletId: fromW.id,
-        walletName: fromW.name
-      });
-      appState.transactions.unshift({
-        ...base,
-        id: 'tx_' + (Date.now() + 1) + '_' + Math.random().toString(36).slice(2, 6),
-        type: 'income',
-        title: `Transfer from ${fromW.name}`,
-        walletId: toW.id,
-        walletName: toW.name
+        walletName: fromW.name,
+        fromWalletId: fromW.id,
+        fromWalletName: fromW.name,
+        toWalletId: toW.id,
+        toWalletName: toW.name,
+        mergeGroupId: null,
+        synced: false
       });
 
       saveWallets();
@@ -2003,6 +2038,14 @@
     function openEditTransaction(txId) {
       const tx = appState.transactions.find(t => t.id === txId);
       if (!tx) return;
+      if (isTransfer(tx)) {
+        showToast('A transfer cannot be edited. Delete it and add it again.', 'info');
+        return;
+      }
+      if (isBalanceEdit(tx)) {
+        showToast('A balance edit record cannot be edited.', 'info');
+        return;
+      }
       document.getElementById('editTxId').value = tx.id;
       document.getElementById('editTxTitle').value = tx.title;
       document.getElementById('editTxAmount').value = tx.amount;
@@ -2051,10 +2094,22 @@
       const idx = appState.transactions.findIndex(t => t.id === txId);
       if (idx === -1) return;
       const tx = appState.transactions[idx];
+      if (!window.confirm(`Delete "${tx.title}" (${formatBDT(tx.amount)})?\n\nYou can add it back from the Deleted list for 7 days.`)) return;
 
       // Reverse the wallet balance impact immediately
-      const reverseType = tx.type === 'income' ? 'expense' : 'income';
-      adjustWalletBalance(tx.walletId, reverseType, tx.amount, tx.walletName);
+      if (isBalanceEdit(tx)) {
+        // Take back the manual balance change of this record.
+        applyBalanceEditChange(tx, -1);
+      } else if (isTransfer(tx)) {
+        txWalletEffects(tx).forEach(e => {
+          e.wallet.balance = roundMoney(Number(e.wallet.balance) - e.delta);
+        });
+        saveWallets();
+        renderWallets();
+      } else {
+        const reverseType = tx.type === 'income' ? 'expense' : 'income';
+        adjustWalletBalance(tx.walletId, reverseType, tx.amount, tx.walletName);
+      }
 
       // Remove from active transactions and archive into 7-day deletedFeed
       appState.transactions.splice(idx, 1);
@@ -2078,6 +2133,7 @@
     function deleteMergedGroup(groupId) {
       const groupItems = appState.transactions.filter(t => t.mergeGroupId === groupId);
       if (groupItems.length === 0) return;
+      if (!window.confirm(`Delete all ${groupItems.length} merged "${groupItems[0].title}" entries?\n\nYou can add them back from the Deleted list for 7 days.`)) return;
 
       const restoredIds = [];
       groupItems.forEach(tx => {
@@ -2124,7 +2180,18 @@
       const { deletedAt, ...restoredTx } = item;
       restoredTx.synced = false;
       appState.transactions.unshift(restoredTx);
-      adjustWalletBalance(restoredTx.walletId, restoredTx.type, restoredTx.amount, restoredTx.walletName);
+      if (isBalanceEdit(restoredTx)) {
+        // Add back the manual balance change of this record.
+        applyBalanceEditChange(restoredTx, 1);
+      } else if (isTransfer(restoredTx)) {
+        txWalletEffects(restoredTx).forEach(e => {
+          e.wallet.balance = roundMoney(Number(e.wallet.balance) + e.delta);
+        });
+        saveWallets();
+        renderWallets();
+      } else {
+        adjustWalletBalance(restoredTx.walletId, restoredTx.type, restoredTx.amount, restoredTx.walletName);
+      }
 
       saveTransactions();
       saveDeletedFeed();
@@ -2140,6 +2207,9 @@
     }
 
     function permanentlyDeleteFromTrash(deletedId) {
+      const item = appState.deletedFeed.find(d => d.id === deletedId);
+      if (!item) return;
+      if (!window.confirm(`Delete "${item.title}" forever?\n\nThis cannot be undone.`)) return;
       appState.deletedFeed = appState.deletedFeed.filter(item => item.id !== deletedId);
       saveDeletedFeed();
       renderDeletedFeedView();
@@ -2147,6 +2217,8 @@
     }
 
     function emptyAllTrash() {
+      if (appState.deletedFeed.length === 0) return;
+      if (!window.confirm('Delete all items in the Deleted list forever?\n\nThis cannot be undone.')) return;
       appState.deletedFeed = [];
       saveDeletedFeed();
       renderDeletedFeedView();
@@ -2187,6 +2259,8 @@
       const now = Date.now();
       container.innerHTML = appState.deletedFeed.map(item => {
         const isInc = item.type === 'income';
+        const isTr = isTransfer(item);
+        const isEd = isBalanceEdit(item);
         const remainingMs = Math.max(0, SEVEN_DAYS_MS - (now - Number(item.deletedAt || now)));
         const remDays = Math.floor(remainingMs / (24 * 60 * 60 * 1000));
         const remHours = Math.floor((remainingMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
@@ -2196,14 +2270,14 @@
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <span class="text-xs sm:text-sm font-extrabold truncate">${escapeHTML(item.title)}</span>
-                <span class="text-xs font-black tabular-nums ${isInc ? 'text-emerald-500' : 'text-rose-500'}">
-                  ${isInc ? '+' : '-'}${formatBDT(item.amount)}
+                <span class="text-xs font-black tabular-nums ${isEd ? 'text-yellow-500' : isTr ? 'text-sky-500' : isInc ? 'text-emerald-500' : 'text-rose-500'}">
+                  ${isEd ? '✎' : isTr ? '⇄' : isInc ? '+' : '-'}${formatBDT(Math.abs(Number(item.amount) || 0))}
                 </span>
               </div>
               <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-1">
                 <span>Date: ${item.dateStr}</span>
                 <span>•</span>
-                <span>Wallet: ${escapeHTML(item.walletName)}</span>
+                <span>Wallet: ${escapeHTML(isTr ? transferTitle(item.fromWalletName, item.toWalletName) : item.walletName)}</span>
                 <span>•</span>
                 <span class="text-amber-500 font-semibold">Auto-deletes in ${remDays}d ${remHours}h</span>
               </div>
@@ -2318,7 +2392,7 @@
         splitContainer.classList.remove('hidden');
 
         const earningItems = displayItems.filter(i => i.type === 'income');
-        const spendingItems = displayItems.filter(i => i.type === 'expense');
+        const spendingItems = displayItems.filter(i => i.type === 'expense' || i.type === 'transfer' || i.type === 'edit');
 
         document.getElementById('splitEarnedTotal').textContent = `+${formatBDT(earned)}`;
         document.getElementById('splitSpentTotal').textContent = `-${formatBDT(spent)}`;
@@ -2336,6 +2410,7 @@
       // Find titles with 2+ items where at least one isn't merged yet
       const map = {};
       dayTxs.forEach(t => {
+        if (isTransfer(t) || isBalanceEdit(t)) return;
         const key = `${t.type}::${t.title.trim().toLowerCase()}`;
         if (!map[key]) map[key] = { title: t.title.trim(), norm: t.title.trim().toLowerCase(), type: t.type, items: [] };
         map[key].items.push(t);
@@ -2522,6 +2597,73 @@
 
         // Single Individual Transaction Card
         const tx = item.tx;
+        if (isTransfer(tx)) {
+          const trTime = formatEntryTime(tx);
+          const fromName = String(tx.fromWalletName || tx.walletName || '').trim();
+          const toName = String(tx.toWalletName || '').trim();
+          const trLabel = toName ? `${fromName} ⇄ ${toName}` : (tx.title || fromName);
+          return `
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-sky-500/5 dark:bg-sky-500/10 border border-sky-500/30 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-base shrink-0 bg-sky-500/15 text-sky-600 dark:text-sky-400">
+                  ⇄
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-bold truncate">${escapeHTML(trLabel)}</div>
+                  <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                    ${trTime ? `<span>${trTime}</span><span>•</span>` : ''}
+                    <span class="px-1.5 py-0.2 rounded bg-sky-500/15 font-semibold text-sky-600 dark:text-sky-400">Transfer</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="text-sm sm:text-base font-extrabold tabular-nums text-sky-600 dark:text-sky-400">
+                  ${formatBDT(tx.amount)}
+                </span>
+                <button onclick="deleteSingleTransaction('${tx.id}')" title="Delete entry"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+        if (isBalanceEdit(tx)) {
+          const edTime = formatEntryTime(tx);
+          const diff = Number(tx.amount) || 0;
+          return `
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-yellow-400/10 border border-yellow-400/40 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-base shrink-0 bg-yellow-400/25 text-yellow-600 dark:text-yellow-400">
+                  ✎
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-bold truncate">${escapeHTML(tx.title)}</div>
+                  <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                    ${edTime ? `<span>${edTime}</span><span>•</span>` : ''}
+                    <span class="px-1.5 py-0.2 rounded bg-yellow-400/20 font-semibold text-yellow-700 dark:text-yellow-400">Edited</span>
+                    <span class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 font-semibold text-slate-600 dark:text-slate-300">${escapeHTML(tx.walletName)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="text-sm sm:text-base font-extrabold tabular-nums text-yellow-600 dark:text-yellow-400">
+                  ${diff > 0 ? '+' : diff < 0 ? '-' : ''}${formatBDT(Math.abs(diff))}
+                </span>
+                <button onclick="deleteSingleTransaction('${tx.id}')" title="Delete record"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }
         const isInc = tx.type === 'income';
         const timeStr = formatEntryTime(tx);
 
@@ -2910,6 +3052,8 @@
 
     function normalizeSheetType(value) {
       const s = String(value == null ? '' : value).trim().toLowerCase();
+      if (s.startsWith('edit')) return 'edit';
+      if (s.startsWith('transfer') || s.startsWith('tr') || s === '⇄') return 'transfer';
       if (s.startsWith('inc') || s.startsWith('earn') || s === '+' || s.includes('আয়')) return 'income';
       return 'expense';
     }
@@ -2924,19 +3068,56 @@
       const noTime = !rawTs || isDateOnlyTimestamp(rawTs, dateStr);
       const id = String(t.id || ('tx_sheet_' + idx + '_' + Date.now()));
       const recoveredTs = noTime ? timestampFromIdAndDate(id, dateStr) : '';
-      return {
+      const type = normalizeSheetType(t.type);
+      const amount = normalizeSheetAmount(t.amount);
+      const tx = {
         id,
         dateStr,
         timestamp: noTime ? (recoveredTs || dateOnlyTimestamp(dateStr)) : rawTs,
         timeUnknown: noTime && !recoveredTs,
-        type: normalizeSheetType(t.type),
+        type,
         title,
-        amount: normalizeSheetAmount(t.amount),
+        amount,
         walletId: t.walletId ? String(t.walletId) : '',
         walletName: String(t.walletName || 'Cash').trim() || 'Cash',
         mergeGroupId: t.mergeGroupId || null,
         synced: true
       };
+      if (type === 'transfer') {
+        let fromName = String(t.fromWalletName || '').trim();
+        let toName = String(t.toWalletName || '').trim();
+        if (!fromName || !toName) {
+          const cut = title.indexOf('⇄');
+          if (cut !== -1) {
+            fromName = title.slice(0, cut).trim();
+            toName = title.slice(cut + 1).trim();
+          }
+        }
+        if (!fromName) fromName = tx.walletName;
+        tx.fromWalletId = t.fromWalletId ? String(t.fromWalletId) : '';
+        tx.fromWalletName = fromName;
+        tx.toWalletId = t.toWalletId ? String(t.toWalletId) : '';
+        tx.toWalletName = toName || '—';
+        tx.walletId = tx.fromWalletId;
+        tx.walletName = fromName;
+        tx.title = transferTitle(fromName, toName || '—');
+        tx.mergeGroupId = null;
+      }
+      if (type === 'edit') {
+        const parts = title.split('→');
+        const rawParts = parts.length === 2 ? parts : title.split('-->');
+        if (rawParts.length === 2) {
+          const a = parseFloat(rawParts[0].replace(/,/g, ''));
+          const b = parseFloat(rawParts[1].replace(/,/g, ''));
+          if (!isNaN(a) && !isNaN(b)) {
+            tx.editFrom = a;
+            tx.editTo = b;
+            tx.title = editBalanceTitle(a, b);
+            tx.amount = Math.round((b - a) * 100) / 100;
+          }
+        }
+      }
+      return tx;
     }
 
     function txFingerprint(t) {
@@ -2982,15 +3163,30 @@
             .map((t, i) => normalizeCloudTransaction(t, i))
             .filter(Boolean)
             .map(t => {
+              if (isTransfer(t)) {
+                const src = walletByIdOrName(t.fromWalletId, t.fromWalletName);
+                const dst = walletByIdOrName(t.toWalletId, t.toWalletName);
+                t.fromWalletId = src ? src.id : '';
+                t.fromWalletName = src ? src.name : t.fromWalletName;
+                t.toWalletId = dst ? dst.id : '';
+                t.toWalletName = dst ? dst.name : t.toWalletName;
+                t.walletId = t.fromWalletId;
+                t.walletName = t.fromWalletName;
+                return t;
+              }
               let walletId = t.walletId && appState.wallets.some(w => w.id === t.walletId) ? t.walletId : null;
               const matched = appState.wallets.find(w => w.name.trim().toLowerCase() === t.walletName.trim().toLowerCase());
-              if (!walletId) walletId = matched ? matched.id : appState.wallets[0].id;
-              t.walletId = walletId;
-              t.walletName = (appState.wallets.find(w => w.id === walletId) || appState.wallets[0]).name;
+              if (!walletId) walletId = matched ? matched.id : null;
+              if (walletId) {
+                t.walletId = walletId;
+                t.walletName = appState.wallets.find(w => w.id === walletId).name;
+              }
+              // Account not found (for example a removed account): keep the entry and its account name.
               return t;
             });
         }
         ensureWalletOpeningHistory();
+        mergeSplitTransfers();
         const cloudMs = snapshot.updatedAt ? (new Date(snapshot.updatedAt).getTime() || 0) : 0;
         appState.settings.lastModified = cloudMs || Date.now();
         saveWallets();
@@ -3012,9 +3208,11 @@
       suppressModifiedMark = true;
       try {
         // Add accounts that exist in the sheet but not on this device
+        const retiredNames = new Set((appState.settings.retiredWalletNames || []).map(n => String(n).trim().toLowerCase()));
         (cloud.wallets || []).forEach((w, i) => {
           if (!w || !String(w.name || '').trim()) return;
           const name = String(w.name).trim();
+          if (retiredNames.has(name.toLowerCase())) return;
           const exists = appState.wallets.some(lw => lw.name.trim().toLowerCase() === name.toLowerCase());
           if (!exists) {
             appState.wallets.push({
@@ -3027,24 +3225,22 @@
         ensureValidDefaultWallets();
 
         const deletedIds = new Set(appState.deletedFeed.map(d => String(d.id)));
+        const retiredIds = new Set((appState.settings.retiredTxIds || []).map(id => String(id)));
         const knownIds = new Set(appState.transactions.map(t => String(t.id)));
         const knownPrints = new Set(appState.transactions.map(txFingerprint));
 
         (cloud.transactions || []).forEach((raw, idx) => {
           const t = normalizeCloudTransaction(raw, idx);
           if (!t) { result.skipped++; return; }
-          if (deletedIds.has(t.id)) return;
+          if (deletedIds.has(t.id) || retiredIds.has(t.id)) return;
           if (knownIds.has(t.id) || knownPrints.has(txFingerprint(t))) return;
-          const wallet = appState.wallets.find(w => w.name.trim().toLowerCase() === t.walletName.trim().toLowerCase())
-            || appState.wallets.find(w => w.id === t.walletId)
-            || appState.wallets[0];
-          t.walletId = wallet.id;
-          t.walletName = wallet.name;
           t.synced = true;
           appState.transactions.push(t);
-          // Apply the entry to the account balance, the same way a normal entry does
-          if (t.type === 'income') wallet.balance = Number(wallet.balance) + t.amount;
-          else wallet.balance = Number(wallet.balance) - t.amount;
+          // Apply the entry to the account balances, the same way a normal entry does.
+          // An entry of a removed account is kept as it is and changes no balance.
+          txWalletEffects(t).forEach(e => {
+            e.wallet.balance = roundMoney(Number(e.wallet.balance) + e.delta);
+          });
           knownIds.add(t.id);
           knownPrints.add(txFingerprint(t));
           if (!result.dates.includes(t.dateStr)) result.dates.push(t.dateStr);
@@ -3052,6 +3248,7 @@
         });
 
         ensureWalletOpeningHistory();
+        mergeSplitTransfers();
         saveWallets();
         saveTransactions();
       } finally {
@@ -3080,6 +3277,71 @@
         appState.wallets.find(w => w.name.trim().toLowerCase() === String(t.walletName || '').trim().toLowerCase());
     }
 
+    function walletByIdOrName(id, name) {
+      return appState.wallets.find(w => w.id === id) ||
+        appState.wallets.find(w => w.name.trim().toLowerCase() === String(name || '').trim().toLowerCase());
+    }
+
+    function isTransfer(tx) {
+      return !!tx && tx.type === 'transfer';
+    }
+
+    // A manual account balance change. It is a record only and changes no balance.
+    function isBalanceEdit(tx) {
+      return !!tx && tx.type === 'edit';
+    }
+
+    // Title of a balance edit record: "5000/- → 6000/-"
+    function editBalanceTitle(fromNum, toNum) {
+      const f = n => String(Math.round((Number(n) || 0) * 100) / 100);
+      return `${f(fromNum)}/- → ${f(toNum)}/-`;
+    }
+
+    // Take back (sign = -1) or add back (sign = 1) the change of a balance edit record.
+    function applyBalanceEditChange(tx, sign) {
+      const w = walletByIdOrName(tx.walletId, tx.walletName);
+      if (!w) return;
+      const change = roundMoney((Number(tx.amount) || 0) * sign);
+      w.balance = roundMoney((Number(w.balance) || 0) + change);
+      // The edit also moved the starting balance, so past days stay correct.
+      if (typeof w.openingBalance === 'number') {
+        w.openingBalance = roundMoney(w.openingBalance + change);
+      }
+      saveWallets();
+      renderWallets();
+    }
+
+    function transferTitle(fromName, toName) {
+      return `${String(fromName || '').trim()} ⇄ ${String(toName || '').trim()}`;
+    }
+
+    function transferSource(t) {
+      return { id: t.fromWalletId || '', name: String(t.fromWalletName || t.walletName || '').trim() };
+    }
+
+    function transferTarget(t) {
+      return { id: t.toWalletId || '', name: String(t.toWalletName || '').trim() };
+    }
+
+    // What one entry does to the account balances. A transfer touches two accounts.
+    function txWalletEffects(t) {
+      if (!t) return [];
+      if (isBalanceEdit(t)) return [];
+      const amt = Number(t.amount) || 0;
+      if (isTransfer(t)) {
+        const src = transferSource(t);
+        const dst = transferTarget(t);
+        const fromW = walletByIdOrName(src.id, src.name);
+        const toW = walletByIdOrName(dst.id, dst.name);
+        const effects = [];
+        if (fromW) effects.push({ wallet: fromW, delta: -amt });
+        if (toW) effects.push({ wallet: toW, delta: amt });
+        return effects;
+      }
+      const w = walletForTransaction(t);
+      return w ? [{ wallet: w, delta: txSignedAmount(t) }] : [];
+    }
+
     function addOneDay(dateStr) {
       const p = String(dateStr).split('-').map(Number);
       const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + 1));
@@ -3095,17 +3357,77 @@
         const hasBalance = typeof w.openingBalance === 'number' && isFinite(w.openingBalance);
         const hasDate = typeof w.openingDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.openingDate);
         if (hasBalance && hasDate) return;
-        const mine = (appState.transactions || []).filter(t => t && t.dateStr && walletForTransaction(t) === w);
-        const dates = mine.map(t => t.dateStr).sort();
+        const mine = [];
+        (appState.transactions || []).forEach(t => {
+          if (!t || !t.dateStr) return;
+          txWalletEffects(t).forEach(e => {
+            if (e.wallet === w) mine.push({ dateStr: t.dateStr, delta: e.delta });
+          });
+        });
+        const dates = mine.map(x => x.dateStr).sort();
         const since = hasDate ? w.openingDate : (dates[0] || today);
         if (!hasDate) w.openingDate = since;
         if (!hasBalance) {
-          const sum = mine.filter(t => t.dateStr >= since).reduce((s, t) => s + txSignedAmount(t), 0);
+          const sum = mine.filter(x => x.dateStr >= since).reduce((s, x) => s + x.delta, 0);
           w.openingBalance = roundMoney((Number(w.balance) || 0) - sum);
         }
         changed = true;
       });
       return changed;
+    }
+
+    // Old versions saved one transfer as two entries (expense + income) with the same transferId.
+    // Put them together into one "From ⇄ To" entry. The old sheet rows stay; their IDs are
+    // remembered so the sheet does not bring them back as two entries.
+    function mergeSplitTransfers() {
+      const byTransfer = {};
+      (appState.transactions || []).forEach(t => {
+        if (t && t.transferId && !isTransfer(t)) {
+          if (!byTransfer[t.transferId]) byTransfer[t.transferId] = [];
+          byTransfer[t.transferId].push(t);
+        }
+      });
+      const keys = Object.keys(byTransfer);
+      if (keys.length === 0) return 0;
+      if (!Array.isArray(appState.settings.retiredTxIds)) appState.settings.retiredTxIds = [];
+      let merged = 0;
+      keys.forEach(key => {
+        const parts = byTransfer[key];
+        const out = parts.find(p => p.type === 'expense') || parts[0];
+        const inn = parts.find(p => p.type === 'income' && p !== out) || null;
+        const fromName = String(out.walletName || '').trim();
+        const toName = inn ? String(inn.walletName || '').trim() : '';
+        const fromW = walletByIdOrName(out.walletId, fromName);
+        const toW = inn ? walletByIdOrName(inn.walletId, toName) : null;
+        const base = parts.slice().sort((a, b) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')))[0];
+        const mergedTx = {
+          id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: 'transfer',
+          title: transferTitle(fromName, toName || '—'),
+          amount: Number(out.amount) || Number(base.amount) || 0,
+          dateStr: base.dateStr,
+          timestamp: base.timestamp,
+          walletId: fromW ? fromW.id : (out.walletId || ''),
+          walletName: fromName,
+          fromWalletId: fromW ? fromW.id : (out.walletId || ''),
+          fromWalletName: fromName,
+          toWalletId: toW ? toW.id : (inn ? (inn.walletId || '') : ''),
+          toWalletName: toName || '—',
+          mergeGroupId: null,
+          synced: false
+        };
+        const removeIds = new Set(parts.map(p => String(p.id)));
+        appState.transactions = appState.transactions.filter(t => !removeIds.has(String(t.id)));
+        appState.transactions.push(mergedTx);
+        parts.forEach(p => {
+          if (appState.settings.retiredTxIds.indexOf(String(p.id)) === -1) appState.settings.retiredTxIds.push(String(p.id));
+        });
+        merged++;
+      });
+      appState.transactions.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+      saveTransactions();
+      saveSettings();
+      return merged;
     }
 
     // End-of-day balance of each account, from the day it starts until today.
@@ -3120,13 +3442,14 @@
       wallets.forEach(w => { deltas[w.id] = {}; before[w.id] = 0; });
       (appState.transactions || []).forEach(t => {
         if (!t || !t.dateStr) return;
-        const w = walletForTransaction(t);
-        if (!w) return;
-        const since = w.openingDate || today;
-        const amt = txSignedAmount(t);
-        if (t.dateStr < since) { before[w.id] += amt; return; }
+        // Keep the day in the table even if the entry belongs to a removed account.
         dateSet[t.dateStr] = true;
-        deltas[w.id][t.dateStr] = (deltas[w.id][t.dateStr] || 0) + amt;
+        txWalletEffects(t).forEach(e => {
+          const w = e.wallet;
+          const since = w.openingDate || today;
+          if (t.dateStr < since) { before[w.id] += e.delta; return; }
+          deltas[w.id][t.dateStr] = (deltas[w.id][t.dateStr] || 0) + e.delta;
+        });
       });
       dateSet[today] = true;
       wallets.forEach(w => { if (w.openingDate) dateSet[w.openingDate] = true; });
@@ -3275,7 +3598,8 @@
 
       // Same key the app uses to find an entry that is already in the sheet
       function txKey(dateStr, type, title, amount, account) {
-        const ty = String(type || '').trim().toLowerCase().indexOf('inc') === 0 ? 'income' : 'expense';
+        const rawType = String(type || '').trim().toLowerCase();
+        const ty = (rawType.indexOf('transfer') === 0 || rawType.indexOf('tr') === 0) ? 'transfer' : (rawType.indexOf('edit') === 0 ? 'edit' : (rawType.indexOf('inc') === 0 ? 'income' : 'expense'));
         return [
           String(dateStr || '').slice(0, 10),
           ty,
@@ -3302,30 +3626,23 @@
         return s.slice(0, 10);
       }
 
-      // 1. Wallets tab: one row per account. Old rows are kept. New accounts are added at the bottom.
-      //    For an account that is already there, only the current balance cell is refreshed.
-      let wSheet = ss.getSheetByName('Wallets') || ss.insertSheet('Wallets');
-      if (wSheet.getLastRow() === 0) wSheet.appendRow(['Account Name', 'Balance (BDT)', 'Updated At']);
-      const wLast = wSheet.getLastRow();
-      const wRowByName = {};
-      if (wLast > 1) {
-        wSheet.getRange(2, 1, wLast - 1, 1).getValues().forEach((r, i) => {
-          const n = String(r[0] || '').trim().toLowerCase();
-          if (n && !wRowByName[n]) wRowByName[n] = i + 2;
-        });
-      }
+      // 1. Wallets tab: one row per current account. This tab is a summary of the accounts
+      //    in the app, so it is rebuilt from the app. A removed account is taken out here.
+      //    The Transactions tab is never changed.
+      const wSheet = ss.getSheetByName('Wallets') || ss.insertSheet('Wallets');
+      wSheet.clearContents();
+      const walletRows = [];
       (data.wallets || []).forEach(w => {
         const name = String(w.name || '').trim();
         if (!name) return;
+        if (walletRows.some(r => r[0].toLowerCase() === name.toLowerCase())) return;
         const bal = Math.round((Number(w.balance) || 0) * 100) / 100;
-        const key = name.toLowerCase();
-        if (wRowByName[key]) {
-          wSheet.getRange(wRowByName[key], 2, 1, 2).setValues([[bal, updatedAt]]);
-        } else {
-          wSheet.appendRow([name, bal, updatedAt]);
-          wRowByName[key] = wSheet.getLastRow();
-        }
+        walletRows.push([name, bal, updatedAt]);
       });
+      wSheet.appendRow(['Account Name', 'Balance (BDT)', 'Updated At']);
+      if (walletRows.length > 0) {
+        wSheet.getRange(2, 1, walletRows.length, 3).setValues(walletRows);
+      }
 
       // 2. Transactions tab: READ ONLY for old rows. Old rows are never changed or deleted.
       //    Only entries that are not in the sheet yet are added at the bottom.
@@ -3352,12 +3669,37 @@
         if ((id && knownIds[id]) || knownKeys[key]) return;
         if (id) knownIds[id] = true;
         knownKeys[key] = true;
-        newRows.push([toDateTime(t), t.type === 'income' ? 'income' : 'expense', String(t.title).trim(), Number(t.amount) || 0, String(t.walletName || ''), t.mergeGroupId || '', id]);
+        newRows.push([toDateTime(t), t.type === 'transfer' ? 'transfer' : (t.type === 'edit' ? 'Edited' : (t.type === 'income' ? 'income' : 'expense')), String(t.title).trim(), t.type === 'edit' ? Math.abs(Number(t.amount) || 0) : (Number(t.amount) || 0), String(t.walletName || ''), t.mergeGroupId || '', id]);
       });
       if (newRows.length > 0) {
         const startRow = tSheet.getLastRow() + 1;
         tSheet.getRange(startRow, 1, newRows.length, 7).setValues(newRows);
         tSheet.getRange(startRow, 1, newRows.length, 1).setNumberFormat('@');
+      }
+
+      // 2b. Keep the Transactions tab newest on top, like the app.
+      //     Rows are only moved. Their values are not changed.
+      function sortKey(v) {
+        if (v instanceof Date && !isNaN(v)) return v.getTime();
+        const s = String(v || '').trim();
+        if (s.length >= 10 && s.charAt(4) === '-' && s.charAt(7) === '-') {
+          const dpart = s.slice(0, 10).split('-');
+          const tpart = s.slice(11).split(':');
+          const d = new Date(Number(dpart[0]), Number(dpart[1]) - 1, Number(dpart[2]), Number(tpart[0]) || 0, Number(tpart[1]) || 0, Number(tpart[2]) || 0);
+          if (!isNaN(d.getTime())) return d.getTime();
+        }
+        const d2 = new Date(s);
+        return isNaN(d2.getTime()) ? 0 : d2.getTime();
+      }
+      const sortLast = tSheet.getLastRow();
+      if (sortLast > 2) {
+        const allRange = tSheet.getRange(2, 1, sortLast - 1, 7);
+        const allRows = allRange.getValues();
+        const keyed = allRows.map((r, i) => ({ r: r, i: i, k: sortKey(r[0]) }));
+        keyed.sort((a, b) => (b.k - a.k) || (a.i - b.i));
+        if (keyed.some((x, i) => x.i !== i)) {
+          allRange.setValues(keyed.map(x => x.r));
+        }
       }
 
       // 3. Daily Balances tab: end-of-day balance of each account, one row per day.
@@ -3435,6 +3777,8 @@ function doGet() {
 
   function toType(v) {
     const s = String(v || '').trim().toLowerCase();
+    if (s.indexOf('edit') === 0) return 'edit';
+    if (s.indexOf('transfer') === 0 || s.indexOf('tr') === 0 || s === '⇄') return 'transfer';
     if (s.indexOf('inc') === 0 || s.indexOf('earn') === 0 || s === '+' || s.indexOf('আয়') !== -1) return 'income';
     return 'expense';
   }
@@ -3459,18 +3803,31 @@ function doGet() {
     const rows = tSheet.getRange(2, 1, tSheet.getLastRow() - 1, 7).getValues();
     rows.forEach((r, idx) => {
       if (r[2]) {
-        transactions.push({
+        const rowType = toType(r[1]);
+        const rowTitle = String(r[2]).trim();
+        const rowAccount = String(r[4] || 'Cash').trim();
+        const tx = {
           id: String(r[6] || ('tx_sheet_' + idx)),
           dateStr: toDateStr(r[0]),
-          type: toType(r[1]),
-          title: String(r[2]).trim(),
+          type: rowType,
+          title: rowTitle,
           amount: toAmount(r[3]),
           walletId: 'w_cash',
-          walletName: String(r[4] || 'Cash').trim(),
+          walletName: rowAccount,
           mergeGroupId: r[5] ? String(r[5]) : null,
           timestamp: toTimestamp(r[0]),
           synced: true
-        });
+        };
+        if (rowType === 'transfer') {
+          const cut = rowTitle.indexOf('⇄');
+          const fromName = cut !== -1 ? rowTitle.slice(0, cut).trim() : rowAccount;
+          const toName = cut !== -1 ? rowTitle.slice(cut + 1).trim() : '';
+          tx.fromWalletName = fromName;
+          tx.toWalletName = toName || '—';
+          tx.walletName = fromName;
+          tx.mergeGroupId = null;
+        }
+        transactions.push(tx);
       }
     });
   }
@@ -3625,10 +3982,36 @@ function doGet() {
             balance: Number(w.balance) || 0
           }));
           appState.transactions = parsed.transactions.map(t => {
-            const type = t.type === 'income' ? 'income' : 'expense';
+            const type = t.type === 'transfer' ? 'transfer' : (t.type === 'edit' ? 'edit' : (t.type === 'income' ? 'income' : 'expense'));
             const wallet = appState.wallets.find(w => w.id === t.walletId) ||
               appState.wallets.find(w => w.name.trim().toLowerCase() === String(t.walletName || '').trim().toLowerCase()) ||
               appState.wallets[0];
+            if (type === 'transfer') {
+              const cut = String(t.title || '').indexOf('⇄');
+              const fromName = String(t.fromWalletName || (cut !== -1 ? String(t.title).slice(0, cut).trim() : '')).trim();
+              const toName = String(t.toWalletName || (cut !== -1 ? String(t.title).slice(cut + 1).trim() : '')).trim();
+              const fromW = appState.wallets.find(w => w.id === t.fromWalletId) ||
+                appState.wallets.find(w => w.name.trim().toLowerCase() === fromName.toLowerCase());
+              const toW = appState.wallets.find(w => w.id === t.toWalletId) ||
+                appState.wallets.find(w => w.name.trim().toLowerCase() === toName.toLowerCase());
+              return {
+                id: String(t.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+                dateStr: String(t.dateStr),
+                timestamp: (t.timestamp && !isNaN(new Date(t.timestamp))) ? String(t.timestamp) : dateOnlyTimestamp(t.dateStr),
+                timeUnknown: t.timeUnknown === true || !t.timestamp || isNaN(new Date(t.timestamp)) || isDateOnlyTimestamp(t.timestamp, t.dateStr),
+                type,
+                title: transferTitle(fromName, toName || '—'),
+                amount: Number(t.amount) || 0,
+                walletId: fromW ? fromW.id : '',
+                walletName: fromName,
+                fromWalletId: fromW ? fromW.id : '',
+                fromWalletName: fromName,
+                toWalletId: toW ? toW.id : '',
+                toWalletName: toName || '—',
+                mergeGroupId: null,
+                synced: false
+              };
+            }
             return {
               id: String(t.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
               dateStr: String(t.dateStr),
@@ -3722,7 +4105,7 @@ function doGet() {
         box.innerHTML = '<div class="text-slate-400">No messages yet.</div>';
         return;
       }
-      const colors = { success: 'text-emerald-500', warning: 'text-amber-500', info: 'text-slate-500 dark:text-slate-300' };
+      const colors = { success: 'text-emerald-500', warning: 'text-amber-500', edited: 'text-yellow-500', info: 'text-slate-500 dark:text-slate-300' };
       box.innerHTML = activityLog.map(item => `
         <div class="log-entry ${colors[item.type] || colors.info}">
           <span class="log-time">${escapeHTML(item.time)}</span>
@@ -3743,6 +4126,7 @@ function doGet() {
       const styles = {
         success: 'bg-emerald-600 text-white',
         warning: 'bg-amber-600 text-white',
+        edited: 'bg-yellow-500 text-slate-900',
         info: 'bg-slate-800 text-white border border-slate-700'
       };
       el.className = `pointer-events-auto px-4 py-3 rounded-xl text-xs font-bold shadow-xl transition-all duration-300 ${styles[type] || styles.info}`;
